@@ -1,0 +1,15 @@
+%% caption: AI comments, humans approve · only evidence can block¦AI 只评论、人来批准 · 只有证据能阻止合并
+flowchart TD
+  W["PR webhook¦PR 触发"] --> S["Sanitizer: PR text = data¦清洗：PR 文本只当数据"]
+  S --> R["Risk router: tier + tags + score¦风险路由：等级 + 标签 + 分数"]
+  R --> C["Context builder¦上下文构建"]
+  K[("Invariants · incidents · ADRs¦不变量 · 事故 · 设计决策")] -.-> C
+  C --> D["Deterministic gates¦确定性检查"]
+  C --> L["LLM specialists¦LLM 专项审查"]
+  D --> T["Test synthesizer: fault injection¦测试生成：故障注入"]
+  L --> T
+  T --> V["Verifier: try to refute¦验证者：尝试推翻"]
+  V --> P{"Policy engine¦策略引擎"}
+  P -->|"verified Critical, Tier-0¦已验证 Critical、Tier-0"| B["Block + owner approval¦阻止合并 + 负责人批准"]
+  P -->|"otherwise¦其他"| A["Comment / advise¦评论 / 建议"]
+  P -.-> E["Telemetry → eval set → rule updates¦遥测 → 评估集 → 更新规则"]

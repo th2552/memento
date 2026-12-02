@@ -1,0 +1,13 @@
+%% caption: think → act → observe → repeat¦思考 → 行动 → 观察 → 重复
+flowchart TD
+  C["1 Context packet¦1 上下文包"] --> M["2 Call model + tools¦2 调用模型 + 工具"]
+  M --> R{"3 Response¦3 模型回复"}
+  R -->|"tool call¦工具调用"| V["4 Validate args¦4 校验参数"]
+  V --> X["5 Run in sandbox¦5 沙箱执行"]
+  X --> O["6 Trim, label as data¦6 截断、标为数据"]
+  O --> B{"7–8 Budget left?¦7–8 预算还有？"}
+  B -->|"yes¦有"| M
+  B -->|"no / stuck¦没了 / 卡住"| I["STOP: incomplete¦停止：未完成"]
+  R -->|"submit_findings"| S{"Schema + evidence OK?¦格式 + 证据合格？"}
+  S -->|"yes¦是"| DN["Done → findings store¦完成 → 发现库"]
+  S -->|"no, ≤2 fixes¦否，最多改 2 次"| M

@@ -1,0 +1,19 @@
+%% caption: three communication patterns¦三种通信模式
+flowchart TD
+  subgraph LIN["Linear¦线性"]
+    direction LR
+    A1["A1"] --> A2["A2"] --> A3["A3"]
+  end
+  subgraph HIER["Hierarchical¦层级"]
+    direction TB
+    M["Manager¦经理"] --> W1["W1"]
+    M --> W2["W2"]
+    M --> W3["W3"]
+  end
+  subgraph ALL["All-to-all¦全互联"]
+    direction LR
+    X1["A"] <--> X2["B"]
+    X2 <--> X3["C"]
+    X3 <--> X1
+  end
+  LIN ~~~ HIER ~~~ ALL

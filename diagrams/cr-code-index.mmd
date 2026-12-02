@@ -1,0 +1,10 @@
+%% caption: only structural edges can support a blocking finding¦只有结构化的边能支撑阻止合并的发现
+flowchart TD
+  L1["L1 Precise index of main (SCIP, CI)¦L1 main 的精确索引（SCIP，CI）"] --> L2["L2 PR overlay (tree-sitter)¦L2 PR 叠加层（tree-sitter）"]
+  L2 --> L3["L3 Data flow, Tier-0 only¦L3 数据流，仅 Tier-0"]
+  L3 --> L4["L4 Runtime edges from traces¦L4 追踪得到的运行时边"]
+  L4 --> L5["L5 Config retry edges¦L5 配置里的重试边"]
+  L5 --> Q[("Code index query service¦代码索引查询服务")]
+  Q <--> T["Agent tools: find_callers…¦agent 工具：find_callers…"]
+  L6["L6 grep / glob / view fallback¦L6 grep / glob / view 兜底"] -.-> T
+  E["Embeddings: docs and postmortems only¦向量检索：只用于文档和复盘"] -.-> T

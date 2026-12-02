@@ -1,0 +1,11 @@
+%% caption: evaluate one component (here web search) instead of re-running the whole pipeline¦只评估一个组件（这里是网页搜索），不用每次重跑整条流程
+flowchart TD
+  Q["User query¦用户问题"] --> L1["LLM: search the web¦LLM：搜索网页"]
+  L1 --> WS["Tool: web search¦工具：网页搜索"]
+  WS --> L2["LLM: pick 5 best sources¦LLM：挑 5 个最佳来源"]
+  L2 --> WF["Tools: web fetch, PDF to text¦工具：抓取网页、PDF 转文本"]
+  WF --> L3["LLM: write essay draft¦LLM：写文章草稿"]
+  L3 --> OUT["Essay¦文章"]
+  E["Component-level eval¦组件级评估"] -.->|"evaluate only this step¦只评估这一步"| WS
+  classDef focus fill:#fee2e2,stroke:#dc2626,stroke-width:3px,color:#7f1d1d
+  class WS focus

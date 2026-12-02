@@ -1,0 +1,10 @@
+%% caption: every incident adds a rule, a test template and an eval case¦每次事故都新增一条规则、一个测试模板和一个评估用例
+flowchart TD
+  A["AI review + rules + generated tests¦AI 审查 + 规则 + 生成的测试"] --> B["Owner approval on Tier-0¦Tier-0 负责人批准"]
+  B --> C["Feature flag + 1% canary, auto-rollback¦功能开关 + 1% 金丝雀，自动回滚"]
+  C --> D["Live duplicate-charge alert¦实时重复扣款告警"]
+  D --> E["Daily reconciliation vs settlement files¦每日与结算文件对账"]
+  E -.->|"incident¦事故"| F["Postmortem: new rule, test, eval case¦复盘：新规则、测试、评估用例"]
+  D -.->|"incident¦事故"| F
+  F -.-> A
+  S["Shared payments client owns retries + keys¦统一支付客户端负责重试和 key"] -.-> A

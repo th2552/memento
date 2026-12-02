@@ -1,0 +1,14 @@
+%% caption: inner loops run inside a review · outer loops change the system through reviewed changes¦内层循环在一次审查中自动运行 · 外层循环通过审批过的改动改变系统
+flowchart TD
+  subgraph IN["Inside one review (automatic)¦一次审查内（自动）"]
+    L1["L1 Agent loop · seconds¦L1 agent 循环 · 秒"] --> L2["L2 Test fix loop · seconds¦L2 测试修复 · 秒"]
+    L2 --> L3["L3 Verifier ↔ worker · minutes¦L3 验证者 ↔ 工人 · 分钟"]
+    L3 --> L4["L4 Author pushes fix · min–hours¦L4 作者修复 · 分钟到小时"]
+  end
+  subgraph OUT["Changes the system (human-approved)¦改变系统（需人工批准）"]
+    L5a["L5a Memory curator · hours–days¦L5a 记忆整理 · 小时到天"] --> L5["L5 Human feedback · days–weeks¦L5 人工反馈 · 天到周"]
+    L5 --> L5b["L5b Skill proposals · weeks¦L5b 技能提议 · 周"]
+    L5b --> L6["L6 Production incidents · weeks¦L6 线上事故 · 周"]
+    L6 --> L7["L7 Router calibration · weeks¦L7 路由校准 · 周"]
+  end
+  L4 --> L5a

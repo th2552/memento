@@ -1,0 +1,11 @@
+%% caption: the ML score can raise a tier, never lower it¦ML 分数只能升级、不能降级
+flowchart TD
+  PR["PR diff¦PR 改动"] --> R["Risk router¦风险路由"]
+  R --> T["Tier (path rules)¦等级（路径规则）"]
+  R --> G["Tags: retry, idempotency…¦标签：retry、idempotency…"]
+  R --> S["ML risk score¦ML 风险分"]
+  T --> T1["Who approves · can it block¦谁批准 · 能否阻止合并"]
+  T --> T2["Context depth · rollout style¦上下文深度 · 发布方式"]
+  G --> G1["Which specialists and tests run¦跑哪些专项审查和测试"]
+  S --> S1["Priority · raise tier only¦优先级 · 只能升级"]
+  S1 -.->|"escalate¦升级"| T

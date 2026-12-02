@@ -1,0 +1,16 @@
+---
+config:
+  xyChart:
+    width: 340
+    height: 280
+  themeVariables:
+    xyChart:
+      plotColorPalette: "#ef4444, #2563eb, #f59e0b"
+---
+%% caption: red = no reflection · blue = with reflection · orange = reflection + external feedback (shape only, from the course slide)¦红 = 无反思 · 蓝 = 有反思 · 橙 = 反思 + 外部反馈（仅示意，来自课程幻灯片）
+xychart-beta
+  x-axis "Prompt effort¦提示投入" 0 --> 10
+  y-axis "Quality¦效果" 0 --> 10
+  line [0, 3, 4.6, 5.3, 5.6, 5.8, 5.9, 6, 6, 6, 6]
+  line [0, 3, 4.6, 6.3, 7, 7.3, 7.4, 7.5, 7.5, 7.5, 7.5]
+  line [0, 3, 4.6, 7.5, 8.7, 9.1, 9.3, 9.4, 9.4, 9.5, 9.5]

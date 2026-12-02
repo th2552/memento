@@ -1,0 +1,9 @@
+%% caption: stricter = automatic · more lenient = human approval¦变严格 = 自动 · 变宽松 = 要人批准
+flowchart TD
+  PR["PR merged or closed¦PR 合并或关闭"] --> O["Outcome signals: fixed, dismissed, missed¦结果信号：修了、驳回、漏了"]
+  O --> C["Memory curator (separate job)¦记忆整理者（独立任务）"]
+  C --> K["Checks: citations, write access, duplicates, conflicts¦检查：引用、写权限、重复、冲突"]
+  K --> T["Tighten / context¦变严格 / 背景信息"] --> A["Stored as active hint¦存为生效的提示"]
+  K --> L["Loosen: suppress, downgrade¦变宽松：不报、降级"] --> W["Pending code-owner approval¦等代码负责人批准"]
+  W -->|"Tier-0"| RV["Proposed REVIEW.md PR¦提议修改 REVIEW.md"]
+  O -->|"author dismissed own PR¦作者驳回自己的 PR"| N["Nothing stored¦不存任何记忆"]

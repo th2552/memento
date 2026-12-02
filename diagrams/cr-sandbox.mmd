@@ -1,0 +1,10 @@
+%% caption: an injected agent can stage text, nothing else¦被注入的 agent 只能暂存文字，别的都做不了
+flowchart TD
+  subgraph BOX["Agent container: no secrets, no network¦agent 容器：无密钥、无网络"]
+    AG["Reviewing agent (read-only token)¦审查 agent（只读 token）"]
+  end
+  AG -->|"model calls¦模型调用"| PX["API proxy holds the key¦API 代理保管密钥"] --> LLM["LLM"]
+  AG -->|"staged output¦暂存输出"| CK["Fixed checks: allowed actions, comment cap, strip URLs / secrets / card numbers¦固定检查：允许的动作、评论上限、去掉 URL / 密钥 / 卡号"]
+  CK --> PO["Policy engine decides blocking¦策略引擎决定是否阻止"]
+  PO --> PUB["Publisher: write token¦发布者：有写权限"] --> GH["GitHub"]
+  TS["Test sandbox: PR code, test data only¦测试沙箱：PR 代码，仅测试数据"] -.->|"results¦结果"| AG

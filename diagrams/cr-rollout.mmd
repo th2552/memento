@@ -1,0 +1,6 @@
+%% caption: each phase moves on only after its exit bar¦每个阶段达到退出标准才进入下一阶段
+flowchart TD
+  P0["0 Foundations · 2–4 wk¦0 打基础 · 2–4 周"] -->|"eval harness green, alert live¦评估通过、告警上线"| P1["1 Shadow: silent · 3–4 wk¦1 影子模式：静默 · 3–4 周"]
+  P1 -->|"Tier-0 recall on target, ~90% precise¦Tier-0 召回达标、精确率约 90%"| P2["2 Advisory: comments only · 4–6 wk¦2 建议模式：只评论 · 4–6 周"]
+  P2 -->|"acceptance rising, no slowdown¦采纳上升、审查不变慢"| P3["3 Blocking on Tier-0¦3 Tier-0 阻止合并"]
+  P3 -->|"later¦以后"| P4["4 Auto-approve Tier-2 only¦4 只自动批准 Tier-2"]

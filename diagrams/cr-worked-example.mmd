@@ -1,0 +1,13 @@
+%% caption: five turns, ending in evidence¦五轮，以证据结束
+sequenceDiagram
+  participant A as "Agent"
+  participant H as "Harness"
+  A->>H: "1 callers of charge + grep @retry¦1 charge 的调用方 + grep @retry"
+  H-->>A: "capture() now has @retry¦capture() 加了 @retry"
+  A->>H: "2 view capture.py 80–100¦2 查看 capture.py 80–100 行"
+  H-->>A: "line 91: key = uuid4() in retry¦第 91 行：重试里 key = uuid4()"
+  A->>H: "3 invariants + semgrep¦3 不变量 + semgrep"
+  H-->>A: "INV-2 broken, rule matches¦违反 INV-2，规则命中"
+  A->>H: "4 run timeout_after_commit test¦4 跑 timeout_after_commit 测试"
+  H-->>A: "FAIL: 3 charges¦失败：扣了 3 次"
+  A->>H: "5 submit_findings: critical¦5 提交发现：critical"

@@ -1,0 +1,17 @@
+%% caption: grey = deterministic code · purple = AI agent¦灰色 = 确定性代码 · 紫色 = AI agent
+flowchart TD
+  W["PR webhook¦PR 触发"] --> D["Dedup by PR + commit¦按 PR + 提交去重"]
+  D --> O["Orchestrator: state machine, checkpoints¦编排器：状态机、检查点"]
+  O --> A1["Worker: retry / idempotency¦工人：重试 / 幂等"]
+  O --> A2["Worker: payments rules¦工人：支付规则"]
+  O --> A3["Test generator (sandbox)¦测试生成（沙箱）"]
+  A1 --> F[("Findings store, JSON only¦发现库，仅 JSON")]
+  A2 --> F
+  A3 --> F
+  F -->|"one per finding, fresh context¦每条发现一个、全新上下文"| V["Verifier agents¦验证 agent"]
+  V --> P["Aggregator + policy engine¦汇总 + 策略引擎"]
+  P --> U["Publisher: only GitHub write token¦发布者：唯一有写权限"]
+  classDef ai fill:#ede9fe,stroke:#7c3aed,color:#2e1065
+  classDef det fill:#f1f5f9,stroke:#64748b,color:#0f172a
+  class A1,A2,A3,V ai
+  class W,D,O,F,P,U det

@@ -1,0 +1,14 @@
+%% caption: fix: derive one key per payment before the retry scope¦修复：在重试之前为每笔支付生成一个固定的 key
+sequenceDiagram
+  participant S as "Payment service¦支付服务"
+  participant P as "Processor¦支付处理方"
+  S->>P: "charge(key K1)¦扣款(key K1)"
+  Note over P: "charged ✓¦扣款成功 ✓"
+  P--xS: "timeout, response lost¦超时，响应丢失"
+  alt "bug: new key per attempt¦bug：每次重试新 key"
+    S->>P: "charge(key K2)¦扣款(key K2)"
+    Note over P: "charged again ✗¦又扣一次 ✗"
+  else "fix: reuse key K1¦修复：复用 K1"
+    S->>P: "charge(key K1)¦扣款(key K1)"
+    P-->>S: "saved first response¦返回第一次的结果"
+  end
