@@ -1,0 +1,12 @@
+%% caption: in a group each partition has exactly one consumer · every group gets all messages with its own offsets¦一个组里每个分区只有一个消费者 · 每个组都收到全部消息，各自记 offset
+flowchart TD
+  T[("Topic A: P1 · P2 · P3")]
+  T --> G1
+  T --> G2
+  subgraph G1["Group 1¦消费组 1"]
+    C1["C1 ← P1, P2"]
+    C2["C2 ← P3"]
+  end
+  subgraph G2["Group 2¦消费组 2"]
+    C3["C3 ← P1, P2, P3"]
+  end

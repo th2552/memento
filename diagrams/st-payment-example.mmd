@@ -1,0 +1,9 @@
+%% caption: command topic (queue semantics, share group) spreads the work · event topic (consumer groups, long retention) is the record new services can replay¦命令 topic（队列语义，share group）分发工作 · 事件 topic（消费组，长期保留）是新服务可以重放的记录
+flowchart TD
+  C[("payment-commands")]
+  C -->|"SettlePayment"| W["Settlement workers × N¦结算 worker × N"]
+  W -->|"PaymentSettled"| E[("payment-events")]
+  E --> L["Ledger¦账务"]
+  E --> F["Fraud¦欺诈"]
+  E --> N["Notify¦通知"]
+  E --> R["Audit (replays)¦审计（重放）"]

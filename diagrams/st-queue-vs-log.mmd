@@ -1,0 +1,15 @@
+%% caption: queue: each message to ONE worker, removed after ack · log: EVERY group reads every event, kept for replay¦队列：每条消息只给一个 worker，确认后删除 · 日志：每个组都读到所有事件，保留可重放
+flowchart TD
+  subgraph MQ["Messaging (queue)¦消息（队列）"]
+    P1["Producer¦生产者"] --> Q[("Queue¦队列")]
+    Q --> W1["W1"]
+    Q --> W2["W2"]
+    Q --> W3["W3"]
+  end
+  subgraph LOG["Streaming (log)¦流（日志）"]
+    P2["Producer¦生产者"] --> L[("Log 0,1,2,3…¦日志 0,1,2,3…")]
+    L --> F["Fraud¦欺诈"]
+    L --> LG["Ledger¦账务"]
+    L --> AN["Analytics¦分析"]
+  end
+  MQ ~~~ LOG

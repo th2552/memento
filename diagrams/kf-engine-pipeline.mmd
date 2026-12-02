@@ -1,0 +1,6 @@
+%% caption: more throughput without breaking price-time priority: only matching stays on the engine thread¦不破坏价格-时间优先也能提升吞吐：撮合线程上只留撮合
+flowchart TD
+  K["Kafka poll, big batches¦Kafka 批量拉取"] --> D["Decode · validate · journal (parallel stages, same order)¦解码 · 校验 · 记日志（并行阶段，保持顺序）"]
+  D --> M["Matching thread: ONLY matching¦撮合线程：只做撮合"]
+  M --> O["Encode · publish trades · market data (other threads)¦编码 · 发布成交 · 行情（其他线程）"]
+  X["Binary encoding, no GC, pinned core¦二进制编码、无 GC、绑定 CPU 核"] -.-> M

@@ -1,0 +1,11 @@
+%% caption: replication factor 3 = 1 leader + 2 followers · acks=all waits for all in-sync replicas¦副本因子 3 = 1 个 leader + 2 个 follower · acks=all 要等所有同步副本
+flowchart TD
+  PR["Producer¦生产者"] -->|"write¦写入"| L["P1 leader · Broker 1"]
+  L -->|"read¦读取"| CO["Consumer¦消费者"]
+  L -.->|"replicate¦复制"| F1["P1 follower · Broker 2"]
+  L -.->|"replicate¦复制"| F2["P1 follower · Broker 3"]
+  F1 -.->|"Broker 1 fails → leader election¦Broker 1 宕机 → 选新 leader"| NL["New leader¦新 leader"]
+  classDef lead fill:#dbeafe,stroke:#1d4ed8,stroke-width:3px,color:#0b3d91
+  classDef fol fill:#eff6ff,stroke:#60a5fa,stroke-dasharray:5 3,color:#0b3d91
+  class L,NL lead
+  class F1,F2 fol

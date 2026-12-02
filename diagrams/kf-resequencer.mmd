@@ -1,0 +1,12 @@
+%% caption: if "first" means first at the edge: trade ~10 ms of latency for fairness¦如果「先到」指先到网关：用约 10 ms 延迟换公平
+flowchart TD
+  G1["Gateway 1: A at 100.000¦网关 1：A 在 100.000 到达"] -->|"key = BTCUSDT"| RAW
+  G2["Gateway 2: B at 100.003¦网关 2：B 在 100.003 到达"] -->|"key = BTCUSDT"| RAW
+  RAW[("orders.raw: arrival order, maybe B, A¦orders.raw：到达顺序，可能是 B、A")]
+  RAW --> RS["Resequencer: hold 10 ms, smallest receivedAt first¦重排序器：等 10 ms，receivedAt 小的先放"]
+  RS --> SEQ[("orders.sequenced: now A, B¦orders.sequenced：现在是 A、B")]
+  SEQ --> ME["Matching engine: one thread, offset order¦撮合引擎：单线程，按 offset 顺序"]
+  classDef kafka fill:#eef2ff,stroke:#4f46e5,color:#1e1b4b
+  classDef reseq fill:#fff7ed,stroke:#c2410c,color:#431407
+  class RAW,SEQ kafka
+  class RS reseq
