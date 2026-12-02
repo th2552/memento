@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 340" width="600" height="340" role="img" aria-label="同呼吸，共命运: 同呼吸共命运">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f1ded8"/>
+      <stop offset="1" stop-color="#e1b5aa"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="340" rx="28" fill="url(#bg)"/>
+  <circle cx="520" cy="60" r="90" fill="#ffffff" opacity="0.35"/>
+  <circle cx="70" cy="300" r="70" fill="#ffffff" opacity="0.3"/>
+  <text x="300" y="175" text-anchor="middle" font-size="92" font-family="'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif">🌬️🤝🌏</text>
+  <text x="300" y="275" text-anchor="middle" font-size="34" font-weight="600" fill="#b5482b" font-family="-apple-system,'PingFang SC','Hiragino Sans','Noto Sans CJK SC','Microsoft YaHei',sans-serif">同呼吸共命运</text>
+</svg>

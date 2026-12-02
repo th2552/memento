@@ -1,0 +1,26 @@
+// Achievement definitions. `test(ctx)` gets aggregated stats and returns true when unlocked.
+
+export const ACHIEVEMENTS = [
+  { id: "first_review", icon: "🌱", name: "第一步", desc: "复习第 1 张卡", test: c => c.totalReviews >= 1 },
+  { id: "reviews_100", icon: "💯", name: "百次复习", desc: "累计复习 100 次", test: c => c.totalReviews >= 100 },
+  { id: "reviews_500", icon: "🏅", name: "勤学者", desc: "累计复习 500 次", test: c => c.totalReviews >= 500 },
+  { id: "reviews_1000", icon: "🥇", name: "千锤百炼", desc: "累计复习 1,000 次", test: c => c.totalReviews >= 1000 },
+  { id: "reviews_5000", icon: "👑", name: "复习之王", desc: "累计复习 5,000 次", test: c => c.totalReviews >= 5000 },
+  { id: "streak_3", icon: "🔥", name: "三天打卡", desc: "连续打卡 3 天", test: c => c.bestStreak >= 3 },
+  { id: "streak_7", icon: "📅", name: "一周不断", desc: "连续打卡 7 天", test: c => c.bestStreak >= 7 },
+  { id: "streak_30", icon: "🗓️", name: "月度坚持", desc: "连续打卡 30 天", test: c => c.bestStreak >= 30 },
+  { id: "streak_100", icon: "💎", name: "百日筑基", desc: "连续打卡 100 天", test: c => c.bestStreak >= 100 },
+  { id: "checkin_10", icon: "✅", name: "十次打卡", desc: "累计打卡 10 天", test: c => c.checkinDays >= 10 },
+  { id: "checkin_50", icon: "🎖️", name: "五十次打卡", desc: "累计打卡 50 天", test: c => c.checkinDays >= 50 },
+  { id: "learned_50", icon: "📘", name: "五十新词", desc: "学过 50 张卡", test: c => c.learned >= 50 },
+  { id: "learned_200", icon: "📚", name: "两百新词", desc: "学过 200 张卡", test: c => c.learned >= 200 },
+  { id: "learned_500", icon: "🏛️", name: "五百新词", desc: "学过 500 张卡", test: c => c.learned >= 500 },
+  { id: "mature_25", icon: "🌳", name: "根深蒂固", desc: "25 张卡复习间隔达到 21 天以上", test: c => c.mature >= 25 },
+  { id: "mature_100", icon: "🌲", name: "百木成林", desc: "100 张卡复习间隔达到 21 天以上", test: c => c.mature >= 100 },
+  { id: "perfect_day", icon: "🎯", name: "零失误", desc: "一天复习 20 张以上且没有按「忘了」", test: c => c.today.reviews >= 20 && c.today.again === 0 },
+  { id: "goal_x2", icon: "🚀", name: "超额完成", desc: "一天完成每日目标的 2 倍", test: c => c.today.reviews >= 2 * c.goal },
+  { id: "polyglot", icon: "🌏", name: "多语切换", desc: "同一天复习 3 种以上语言", test: c => c.languagesToday >= 3 },
+  { id: "night_owl", icon: "🦉", name: "夜猫子", desc: "晚上 11 点后复习", test: c => c.hour >= 23 },
+  { id: "early_bird", icon: "🐦", name: "早起的鸟儿", desc: "早上 7 点前复习", test: c => c.hour >= 4 && c.hour < 7 },
+  { id: "deck_master", icon: "🏆", name: "卡组通关", desc: "某个卡组的卡全部学过", test: c => c.deckCompleted },
+];
