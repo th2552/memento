@@ -16,6 +16,7 @@ After any change run `python3 scripts/validate.py` (must report 0 errors).
 ```
 data/decks.csv              ← deck index: code, name, kind, language, TTS voice, colour, tags (→ folders), source
 data/folders.csv            ← display names (中文 / English) and order for hierarchical folder tags
+data/moved_ids.csv          ← cards moved between decks (old id → new id); the app migrates their progress
 data/daily.json             ← default new cards per day for each second-level folder (学习全部 can override for today)
 data/cards/<code>.csv       ← one file per deck: vocab cards (language) or knowledge points (knowledge)
 data/questions/<code>.csv   ← quiz questions, knowledge decks only (1–3 per knowledge point)
@@ -73,7 +74,7 @@ Current folders: 语言 › 中文 / 英文 / 日语 / 粤语 (`language::chines
 
 | column | meaning |
 |---|---|
-| id | `<deck code>-<4-digit number>`, e.g. `zh-work-0042`. Never renumber or reuse ids (progress is keyed on them). Next id = highest number in that deck + 1. |
+| id | `<deck code>-<4-digit number>`, e.g. `zh-work-0042`. Never renumber or reuse ids (progress is keyed on them). Next id = highest number in that deck + 1, also counting ids moved out of it (see `data/moved_ids.csv`). To move a card to another deck: give it the next id there, rename its image, update `image_specs.csv`, and add `old_id,new_id,date` to `data/moved_ids.csv` — the app then carries its progress over. |
 | deck | exact deck name from decks.csv |
 | front | the word / phrase exactly as it should be learned (correct form — fix her typos silently, **no "注意" notes**). If she asked "what is X in Chinese", the front is the Chinese term, not "X 的中文". |
 | answer | what she types in the reverse test, `\|`-separated accepted forms (see Quiz fields) |

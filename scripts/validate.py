@@ -8,7 +8,7 @@ Usage: python3 scripts/validate.py
   data/cards/<code>.csv       vocab cards (language decks) or knowledge points (knowledge decks)
   data/questions/<code>.csv   quiz questions for knowledge decks
 """
-import csv, os, re, sys, unicodedata
+import csv, glob, os, re, sys, unicodedata
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 VOCAB_COLS = ["id", "deck", "front", "answer", "reading", "pronunciation", "meaning", "english", "gloss", "chinese",
@@ -191,6 +191,16 @@ else:
             for k in sorted(used - set(dd)): warnings.append(f"daily.json: folder '{k}' not listed — uses default")
     except ValueError as e:
         errors.append(f"daily.json: invalid JSON ({e})")
+
+# data/moved_ids.csv — cards moved to another deck (old id → new id; the app migrates progress)
+mpath = os.path.join(ROOT, "data", "moved_ids.csv")
+if os.path.exists(mpath):
+    all_ids = set()
+    for f in glob.glob(os.path.join(ROOT, "data", "cards", "*.csv")):
+        all_ids |= {r["id"] for r in csv.DictReader(open(f, encoding="utf-8"))}
+    for r in csv.DictReader(open(mpath, encoding="utf-8")):
+        if r["old_id"] in all_ids: errors.append(f"moved_ids.csv: old id {r['old_id']} is still (or again) used by a card — never reuse ids")
+        if r["new_id"] not in all_ids: errors.append(f"moved_ids.csv: new id {r['new_id']} has no card")
 
 for w in warnings: print("warn:", w)
 for e in errors: print("ERROR:", e)

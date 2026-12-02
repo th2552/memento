@@ -28,7 +28,9 @@ const S = () => store.data.settings;
 async function boot() {
   store.load();
   const get = path => fetch(path, { cache: "no-cache" }).then(r => r.ok ? r.text() : "");
-  const [deckText, folderText, dailyText] = await Promise.all([get("data/decks.csv"), get("data/folders.csv"), get("data/daily.json")]);
+  const [deckText, folderText, dailyText, movedText] = await Promise.all([get("data/decks.csv"), get("data/folders.csv"), get("data/daily.json"), get("data/moved_ids.csv")]);
+  movedIds = parseCSV(movedText).filter(r => r.old_id && r.new_id);
+  migrateMovedIds();
   try { const j = JSON.parse(dailyText); daily = { default: Number.isInteger(j.default) ? Math.max(0, j.default) : 10, folders: j.folders || {} }; } catch { /* keep defaults */ }
   decks = parseCSV(deckText);
   folderNames = new Map(parseCSV(folderText).map(f => [f.tag, f]));
@@ -47,6 +49,20 @@ async function boot() {
   updateStreakPill();
   go("decks");
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+}
+
+// Cards moved to another deck get a new id (data/moved_ids.csv); carry their progress over.
+let movedIds = [];
+function migrateMovedIds() {
+  let n = 0;
+  for (const { old_id, new_id } of movedIds) for (const key of ["srs", "qrot"]) {
+    const m = store.data[key];
+    if (!m || !(old_id in m)) continue;
+    if (!(new_id in m)) m[new_id] = m[old_id];
+    delete m[old_id]; n++;
+  }
+  if (n) store.save();
+  return n;
 }
 
 let repoCards = [];
@@ -1214,7 +1230,7 @@ function renderSettings() {
       const d = JSON.parse(await f.text());
       if (!d.srs || !d.log) throw new Error("不是进度文件");
       if (!confirm(`用这个备份覆盖当前进度？\n备份里有 ${Object.keys(d.srs).length} 张卡的记录、${Object.keys(d.log).length} 天的日志。`)) return;
-      store.replace(d); rebuildCards(); updateStreakPill(); toast("✅ 进度已导入"); renderSettings();
+      store.replace(d); migrateMovedIds(); rebuildCards(); updateStreakPill(); toast("✅ 进度已导入"); renderSettings();
     } catch (err) { toast("导入失败：" + err.message); }
   };
   $("#exp-csv").onclick = () => {
