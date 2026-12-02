@@ -7,6 +7,7 @@ There are **two kinds of deck, each with its own template**. Decide which one yo
 |---|---|---|---|
 | `language` | vocabulary she is learning: Chinese, English, Japanese, Cantonese words, slang, idioms | **Vocab template** (below) | from her word lists / Anki, by hand following the rules below |
 | `knowledge` | anything else: tech, system design, interview prep, articles, docs | **Knowledge template** (below) — bilingual EN/中文 knowledge points + quiz questions | with the `learn-from-content` skill (`.claude/skills/learn-from-content/`) |
+| `leetcode` | LeetCode problems, one deck per NeetCode category | **LeetCode template** (below) — knowledge mechanics + Java solution with fill-in blanks | from her solutions / Notion notes (Leetcode page) |
 
 Never mix them: a vocabulary word never goes into a knowledge deck, and the learn-from-content skill is never used for vocabulary.
 After any change run `python3 scripts/validate.py` (must report 0 errors).
@@ -31,7 +32,7 @@ index.html, css/, js/       ← the app (no build step; loads data/ at runtime)
 
 ## Daily new cards (data/daily.json)
 
-`{"default": 10, "folders": {"<second-level folder tag>": <whole number ≥ 0>, …}}` — how many **new** cards per study day each **second-level folder** may introduce, shared by all decks in it (e.g. `language::chinese` covers zh-work, zh-slang, zh-phrase, zh-chengyu, zh-other, zh-music; the decks take turns). A deck counts toward the folder of its first folder tag, cut to two levels (`tech::ai::integration` → `tech::ai`). `0` pauses a folder; folders not listed use `default`; due reviews are never capped. When a deck adds a new second-level folder, add its row here. The validator checks the tags and numbers.
+`{"default": 10, "folders": {"<folder tag>": <whole number ≥ 0>, …}}` — how many **new** cards per study day a folder may introduce, shared by all decks in it. A deck counts toward the **deepest listed prefix** of its first folder tag (so `"leetcode": 3` covers all 18 LeetCode category decks), otherwise its second-level folder (e.g. `language::chinese` covers zh-work, zh-slang, zh-phrase, zh-chengyu, zh-other, zh-music; the decks take turns). A deck counts toward the folder of its first folder tag, cut to two levels (`tech::ai::integration` → `tech::ai`). `0` pauses a folder; folders not listed use `default`; due reviews are never capped. When a deck adds a new second-level folder, add its row here. The validator checks the tags and numbers.
 These are the defaults: 学习全部 opens a sheet where she can change the numbers **for today only** (saved in that day's progress log as `newOverride`); 设置 › 每天新卡 shows the values.
 
 Settings and learning progress (spaced-repetition state, check-ins, achievements) are **not** in the repo:
@@ -49,7 +50,7 @@ they live in each browser's localStorage and move between devices only through t
   - Don't create a sub-folder that will only ever hold one deck unless she asks — the app already collapses single-folder chains into one row (e.g. 技术 › AI › 集成 when 技术 › AI holds nothing else), so deep tags are fine, but prefer reusing existing folders.
 - `source_title`, `source_url`, `source_date`: required for knowledge decks (the original article / file / URL); empty for language decks.
 
-Current folders: 语言 › 中文 / 英文 / 日语 / 粤语 (`language::chinese|english|japanese|cantonese`); 技术 › 系统设计 (`tech::system-design`).
+Current folders: 语言 › 中文 / 英文 / 日语 / 粤语 (`language::chinese|english|japanese|cantonese`); 技术 › 系统设计 (`tech::system-design`); LeetCode › 18 NeetCode categories (`leetcode::arrays-hashing` … `leetcode::math-geometry`, one deck `lc-<category>` each).
 
 ---
 
@@ -157,6 +158,34 @@ A deck = several **knowledge points** (cards); each point has **1–3 quiz quest
 ### How the app uses them
 
 ① 过一遍: front = path › title + keywords; 不太熟 shows the full back (points, explanation, source with quotes). ② 测验: 我知道 → the question in its own format; 不太熟 → for fill-blank / short-answer / flashcard questions first a "which answer fits?" choice, then the real question; mcq / true-false are asked directly. 双语 / EN / 中 toggle on every knowledge card.
+
+---
+
+## LeetCode template (kind = leetcode)
+
+One deck per NeetCode category (`lc-<category>`, folder tag `leetcode::<category>`, deck name = the English category). Cards are problems; they reuse the knowledge mechanics (过一遍 + 测验, rotation, 双语 toggle, ratings). Notes and code come from **her** solutions and Notion notes (Notion › Leetcode); if a solution is written by Claude, say so in `source` and test it (compile + the LeetCode examples) before adding.
+
+### data/cards/lc-<category>.csv
+
+`id,deck,number,title_en,title_zh,difficulty,url,alt_url,keywords_en,keywords_zh,points_en,points_zh,explanation_en,explanation_zh,code_lang,code,source,tags,image`
+
+| column | meaning |
+|---|---|
+| number / title_en / title_zh | LeetCode number, English title, the leetcode.cn Chinese title (`1`, `Two Sum`, `两数之和`) |
+| difficulty | `Easy` / `Medium` / `Hard` |
+| url / alt_url | `https://leetcode.com/problems/<slug>/` and `https://leetcode.cn/problems/<slug>/` (or a NeetCode link) |
+| keywords_en / keywords_zh | optional; the front is the title + links |
+| points_en / points_zh | the solving notes, `\|`-separated, same count: brute force vs optimal complexity, then guiding questions with their answers (`How do you find the other number? → target − nums[i]`). The quiz's 💡 reveals them one by one |
+| explanation_en / explanation_zh | optional one-line intuition or worked example |
+| code_lang / code | `java` and the full solution (real newlines, 4-space indent). Wrap the **crucial parts** in `⟦…⟧` — conditions, the key update/return lines; not the loop headers, signatures or plain variable setup. Alternatives inside a blank: `⟦a‖b⟧` |
+| source | where the notes/code came from (`her notes`, `Notion: …`, `code by Claude`) |
+| tags | ≥1 `topic::` (`topic::hash-map`, `topic::two-pointers`, `topic::dynamic-programming` …) |
+
+### data/questions/lc-<category>.csv
+
+Usually one `code_fill` question per problem (`prompt_en` = `Fill in the missing code`, `prompt_zh` = `补全缺失的代码`; answer/choices/quote empty — the blanks come from the card's `code`). Other knowledge qtypes may be added (1–3 per problem), e.g. an `mcq` on complexity.
+
+In the app: the code is shown with an input per blank; matching ignores whitespace and a trailing `;`. 💡 first reveals the notes, then fills blanks one at a time (→ 困难). If a blank differs from the reference she sees it and can choose 我的写法也对 (equivalent code) or 算错. The back shows notes + full code with the quiz parts highlighted.
 
 ---
 

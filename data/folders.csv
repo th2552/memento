@@ -6,3 +6,22 @@ language::japanese,日语,Japanese,3
 language::cantonese,粤语,Cantonese,4
 tech,技术,Tech,2
 tech::system-design,系统设计,System Design,1
+leetcode,LeetCode,LeetCode,3
+leetcode::arrays-hashing,数组与哈希,Arrays & Hashing,1
+leetcode::two-pointers,双指针,Two Pointers,2
+leetcode::sliding-window,滑动窗口,Sliding Window,3
+leetcode::binary-search,二分查找,Binary Search,4
+leetcode::linked-list,链表,Linked List,5
+leetcode::stack,栈,Stack,6
+leetcode::trees,树,Trees,7
+leetcode::tries,字典树,Tries,8
+leetcode::backtracking,回溯,Backtracking,9
+leetcode::heap,堆 / 优先队列,Heap / Priority Queue,10
+leetcode::graphs,图,Graphs,11
+leetcode::advanced-graphs,高级图论,Advanced Graphs,12
+leetcode::dp-1d,一维动态规划,1-D Dynamic Programming,13
+leetcode::dp-2d,二维动态规划,2-D Dynamic Programming,14
+leetcode::greedy,贪心,Greedy,15
+leetcode::intervals,区间,Intervals,16
+leetcode::bit-manipulation,位运算,Bit Manipulation,17
+leetcode::math-geometry,数学与几何,Math & Geometry,18

@@ -1,0 +1,3 @@
+id,card_id,qtype,prompt_en,prompt_zh,answer,answer_zh,choices_en,choices_zh,hint_en,hint_zh,quote,quote_zh
+lc-arrays-hashing-q001,lc-arrays-hashing-0001,code_fill,Fill in the missing code,补全缺失的代码,,,,,,,,
+lc-arrays-hashing-q002,lc-arrays-hashing-0002,code_fill,Fill in the missing code,补全缺失的代码,,,,,,,,

@@ -1,11 +1,12 @@
 {
-  "说明": "每天新卡，按第二层文件夹设置（folders.csv 里的 tag）：同一文件夹里的所有卡组合起来，每天最多引入这么多张新卡。0 = 暂停。没列出的文件夹用 default。到期复习的旧卡不受限制。点「学习全部」时可以只改今天的数字。",
+  "说明": "每天新卡，按文件夹设置（folders.csv 里的 tag）：同一文件夹里的所有卡组合起来，每天最多引入这么多张新卡。卡组算在列出的最深一层文件夹里（如 leetcode 整个文件夹共用一个数字），没列出就按第二层文件夹、再用 default。0 = 暂停。到期复习的旧卡不受限制。点「学习全部」时可以只改今天的数字。",
   "default": 10,
   "folders": {
     "language::chinese": 10,
     "language::english": 5,
     "language::japanese": 0,
     "language::cantonese": 0,
-    "tech::system-design": 10
+    "tech::system-design": 10,
+    "leetcode": 3
   }
 }

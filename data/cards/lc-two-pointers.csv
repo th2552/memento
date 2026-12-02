@@ -1,0 +1,21 @@
+id,deck,number,title_en,title_zh,difficulty,url,alt_url,keywords_en,keywords_zh,points_en,points_zh,explanation_en,explanation_zh,code_lang,code,source,tags,image
+lc-two-pointers-0001,Two Pointers,42,Trapping Rain Water,接雨水,Hard,https://leetcode.com/problems/trapping-rain-water/,https://leetcode.cn/problems/trapping-rain-water/,,,"Water above i = min(maxLeft, maxRight) − height[i]; the maxes are the TALLEST bars on each side, not the nearest|Straightforward: prefix-max and suffix-max arrays → time O(n), space O(n)|Two pointers get O(1) space: move the side whose max is SMALLER — that side is the bottleneck|Why? rightMax only covers bars scanned so far, so the true right max ≥ rightMax; if leftMax < rightMax, min = leftMax exactly|Update the max BEFORE adding to res, so res never goes negative; leftMax == rightMax can go either way|Time O(n), space O(1). Check: [4,2,0,3,2,5] → 9","位置 i 的积水 = min(左侧最大, 右侧最大) − height[i]；最大值是两侧最高的柱子，不是最近的|直观解法：前缀最大值和后缀最大值数组 → 时间 O(n)，空间 O(n)|双指针做到 O(1) 空间：移动最大值较小的那一侧，那一侧一定是瓶颈|为什么？rightMax 只覆盖已扫描的柱子，真实右侧最大值 ≥ rightMax；所以 leftMax < rightMax 时最小值恰好是 leftMax|先更新最大值再累加 res，就不会加负数；leftMax == rightMax 时走哪边都行|时间 O(n)，空间 O(1)。验证：[4,2,0,3,2,5] → 9","[3,0,0,2,6,5]: index 1 holds 3, limited by the tallest right bar (6), not the nearest (2). Total 7.","[3,0,0,2,6,5]：下标 1 积水 3，受右侧最高柱子 6 限制，而不是最近的 2。总计 7。",java,"class Solution {
+    public int trap(int[] height) {
+        if (height == null || height.length == 0) return 0;
+        int l = 0, r = height.length - 1;
+        int leftMax = height[l], rightMax = height[r];
+        int res = 0;
+        while (⟦l < r⟧) {
+            if (⟦leftMax < rightMax⟧) {
+                l++;
+                ⟦leftMax = Math.max(leftMax, height[l]);⟧
+                ⟦res += leftMax - height[l];⟧
+            } else {
+                r--;
+                ⟦rightMax = Math.max(rightMax, height[r]);⟧
+                ⟦res += rightMax - height[r];⟧
+            }
+        }
+        return res;
+    }
+}",Notion: Trapping Rain Water — Review Notes,topic::two-pointers topic::prefix-max,

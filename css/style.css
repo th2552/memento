@@ -302,3 +302,27 @@ mark { background: #fde68a; color: inherit; border-radius: 3px; }
 .stepper .btn.sm { padding: 2px 8px; min-width: 28px; }
 .quota-edit td { vertical-align: middle; }
 #qa-reset { white-space: nowrap; flex: none; }
+
+/* LeetCode problems: header, links, code blocks and the code fill-in */
+.lc-num { color: var(--muted); font-weight: 600; }
+.lc-meta { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 4px 0 10px; }
+.lc-diff { font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--line); }
+.lc-diff.easy { color: #15803d; background: #dcfce7; }
+.lc-diff.medium { color: #b45309; background: #fef3c7; }
+.lc-diff.hard { color: #be123c; background: #ffe4e6; }
+.lc-link { font-size: 13px; font-weight: 600; text-decoration: none; }
+.code-block { background: #0f172a; color: #e2e8f0; border-radius: 10px; padding: 12px; overflow-x: auto; font: 12.5px/1.55 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; margin: 6px 0; white-space: pre; -webkit-overflow-scrolling: touch; }
+.code-block code { font: inherit; }
+.code-block mark.code-key { background: rgba(250, 204, 21, .22); color: #fde68a; border-radius: 3px; padding: 0 1px; }
+.code-in { font: inherit; color: #f8fafc; background: #1e293b; border: 1px solid #475569; border-radius: 4px; padding: 0 4px; margin: 1px 0; min-width: 6ch; max-width: 70vw; }
+.code-in:focus { outline: 2px solid #818cf8; border-color: #818cf8; }
+.code-in.given { color: #fde68a; border-style: dashed; }
+.code-in.right { border-color: #22c55e; background: #14532d; }
+.code-in.wrong { border-color: #ef4444; background: #450a0a; }
+.code-exp { color: #4ade80; margin-left: 6px; }
+.code-actions { margin-top: 8px; }
+.hint-notes { background: var(--bg); border-radius: 8px; padding: 8px 8px 8px 24px; margin: 6px 0; }
+.code-block.fill { white-space: pre-wrap; overflow-wrap: anywhere; }
+.code-block.fill .code-in { max-width: calc(100% - 1ch); box-sizing: border-box; }
+.code-block.fill .code-exp { white-space: normal; }
+@media (max-width: 480px) { .code-block { font-size: 11.5px; padding: 10px; } }

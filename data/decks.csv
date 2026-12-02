@@ -10,3 +10,21 @@ en-phrase,English Phrases,language,en,en-US,respelling,#8d3fb5,language::english
 ja-word,Japanese Words,language,ja,ja-JP,kana,#d6336c,language::japanese,日语单词和表达,,,
 yue-word,Cantonese Words,language,yue,zh-HK,jyutping,#d08a12,language::cantonese,粤语词和口语,,,
 tech-sd-keytech,Key Technologies,knowledge,en,en-US,,#0f766e,tech::system-design interview,系统设计常用核心组件：数据库、对象存储、搜索、API 网关、负载均衡、队列、流、分布式锁、缓存、CDN,Hello Interview — System Design in a Hurry: Key Technologies,https://www.hellointerview.com/learn/system-design/in-a-hurry/key-technologies,2026-12-02
+lc-arrays-hashing,Arrays & Hashing,leetcode,en,en-US,,#d97706,leetcode::arrays-hashing interview,LeetCode · 数组与哈希题：思路要点 + 补全代码,NeetCode 150,https://neetcode.io/roadmap,2026-12-03
+lc-two-pointers,Two Pointers,leetcode,en,en-US,,#b45309,leetcode::two-pointers interview,LeetCode · 双指针题：思路要点 + 补全代码,NeetCode 150,https://neetcode.io/roadmap,2026-12-03
+lc-sliding-window,Sliding Window,leetcode,en,en-US,,#a16207,leetcode::sliding-window interview,LeetCode · 滑动窗口题：思路要点 + 补全代码,NeetCode 150,https://neetcode.io/roadmap,2026-12-03
+lc-binary-search,Binary Search,leetcode,en,en-US,,#4d7c0f,leetcode::binary-search interview,LeetCode · 二分查找题：思路要点 + 补全代码,NeetCode 150,https://neetcode.io/roadmap,2026-12-03
+lc-linked-list,Linked List,leetcode,en,en-US,,#15803d,leetcode::linked-list interview,LeetCode · 链表题：思路要点 + 补全代码,NeetCode 150,https://neetcode.io/roadmap,2026-12-03
+lc-stack,Stack,leetcode,en,en-US,,#047857,leetcode::stack interview,LeetCode · 栈题：思路要点 + 补全代码,NeetCode 150,https://neetcode.io/roadmap,2026-12-03
+lc-trees,Trees,leetcode,en,en-US,,#0f766e,leetcode::trees interview,LeetCode · 树题：思路要点 + 补全代码,NeetCode 150,https://neetcode.io/roadmap,2026-12-03
+lc-tries,Tries,leetcode,en,en-US,,#0e7490,leetcode::tries interview,LeetCode · 字典树题：思路要点 + 补全代码,NeetCode 150,https://neetcode.io/roadmap,2026-12-03
+lc-backtracking,Backtracking,leetcode,en,en-US,,#0369a1,leetcode::backtracking interview,LeetCode · 回溯题：思路要点 + 补全代码,NeetCode 150,https://neetcode.io/roadmap,2026-12-03
+lc-heap,Heap / Priority Queue,leetcode,en,en-US,,#1d4ed8,leetcode::heap interview,LeetCode · 堆 / 优先队列题：思路要点 + 补全代码,NeetCode 150,https://neetcode.io/roadmap,2026-12-03
+lc-graphs,Graphs,leetcode,en,en-US,,#4338ca,leetcode::graphs interview,LeetCode · 图题：思路要点 + 补全代码,NeetCode 150,https://neetcode.io/roadmap,2026-12-03
+lc-advanced-graphs,Advanced Graphs,leetcode,en,en-US,,#6d28d9,leetcode::advanced-graphs interview,LeetCode · 高级图论题：思路要点 + 补全代码,NeetCode 150,https://neetcode.io/roadmap,2026-12-03
+lc-dp-1d,1-D Dynamic Programming,leetcode,en,en-US,,#7e22ce,leetcode::dp-1d interview,LeetCode · 一维动态规划题：思路要点 + 补全代码,NeetCode 150,https://neetcode.io/roadmap,2026-12-03
+lc-dp-2d,2-D Dynamic Programming,leetcode,en,en-US,,#a21caf,leetcode::dp-2d interview,LeetCode · 二维动态规划题：思路要点 + 补全代码,NeetCode 150,https://neetcode.io/roadmap,2026-12-03
+lc-greedy,Greedy,leetcode,en,en-US,,#be185d,leetcode::greedy interview,LeetCode · 贪心题：思路要点 + 补全代码,NeetCode 150,https://neetcode.io/roadmap,2026-12-03
+lc-intervals,Intervals,leetcode,en,en-US,,#be123c,leetcode::intervals interview,LeetCode · 区间题：思路要点 + 补全代码,NeetCode 150,https://neetcode.io/roadmap,2026-12-03
+lc-bit-manipulation,Bit Manipulation,leetcode,en,en-US,,#9f1239,leetcode::bit-manipulation interview,LeetCode · 位运算题：思路要点 + 补全代码,NeetCode 150,https://neetcode.io/roadmap,2026-12-03
+lc-math-geometry,Math & Geometry,leetcode,en,en-US,,#78350f,leetcode::math-geometry interview,LeetCode · 数学与几何题：思路要点 + 补全代码,NeetCode 150,https://neetcode.io/roadmap,2026-12-03

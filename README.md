@@ -7,6 +7,7 @@ A small flashcard app with two kinds of deck: **vocabulary** decks for Chinese, 
 - Knowledge decks: each card is one concept with keyword cues on the front, bilingual key points and an explanation on the back, and the source with verbatim quotes. Each card has 1–3 quiz questions (fill-in-the-blank in English or Chinese, multiple choice, true/false, short answer). A 双语 / EN / 中 toggle switches the language
 - Three study modes. **过一遍 + 测验** (default): first mark each card 我知道 or 不太熟, then get tested: type the words you knew; for the rest, multiple choice and then typing. Wrong answers repeat until correct. **只测验** skips the first phase. **只过一遍** skips the quiz
 - Spaced repetition scheduled like Anki
+- LeetCode decks by NeetCode category: problem title and links on the front, solving notes and the solution on the back, and a quiz that asks you to fill in the key lines of code
 - A daily learning set built from every deck: default new cards per day for each folder (中文, 英文, 系统设计…) are set in `data/daily.json`, and can be changed for the day when you press 学习全部
 - Pronunciation on every card: pinyin, IPA, Jyutping or kana, plus an easy respelling, tone hints and 🔊 text-to-speech
 - A memory picture for every card, kept in `images/`

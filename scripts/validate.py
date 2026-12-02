@@ -3,9 +3,9 @@
 
 Usage: python3 scripts/validate.py
 
-  data/decks.csv              deck index (kind = language | knowledge)
+  data/decks.csv              deck index (kind = language | knowledge | leetcode)
   data/folders.csv            display names for hierarchical deck tags
-  data/cards/<code>.csv       vocab cards (language decks) or knowledge points (knowledge decks)
+  data/cards/<code>.csv       vocab cards (language), knowledge points (knowledge) or problems (leetcode)
   data/questions/<code>.csv   quiz questions for knowledge decks
 """
 import csv, glob, os, re, sys, unicodedata
@@ -17,9 +17,11 @@ POINT_COLS = ["id", "deck", "title_en", "title_zh", "path_en", "path_zh", "keywo
               "explanation_en", "explanation_zh", "source", "tags", "image"]
 QUESTION_COLS = ["id", "card_id", "qtype", "prompt_en", "prompt_zh", "answer", "answer_zh", "choices_en", "choices_zh",
                  "hint_en", "hint_zh", "quote", "quote_zh"]
+LC_COLS = ["id", "deck", "number", "title_en", "title_zh", "difficulty", "url", "alt_url", "keywords_en", "keywords_zh",
+           "points_en", "points_zh", "explanation_en", "explanation_zh", "code_lang", "code", "source", "tags", "image"]
 DECK_COLS = ["code", "deck", "kind", "language", "tts_lang", "reading_type", "color", "tags", "description",
              "source_title", "source_url", "source_date"]
-QTYPES = {"fill_blank", "mcq", "true_false", "short_answer", "flashcard"}
+QTYPES = {"fill_blank", "mcq", "true_false", "short_answer", "flashcard", "code_fill"}
 VOCAB_REQUIRED = {
     "zh": ["reading", "meaning", "english", "explanation", "example"],
     "en": ["meaning", "example"],
@@ -60,7 +62,7 @@ for d in decks:
     code, kind = d["code"], d["kind"]
     if code in codes: errors.append(f"decks.csv: duplicate code {code}")
     codes.add(code)
-    if kind not in ("language", "knowledge"): errors.append(f"decks.csv {code}: kind must be language or knowledge")
+    if kind not in ("language", "knowledge", "leetcode"): errors.append(f"decks.csv {code}: kind must be language, knowledge or leetcode")
     htags = [t for t in d["tags"].split() if "::" in t]
     if not htags: errors.append(f"decks.csv {code}: needs at least one folder tag like language::chinese or tech::system-design")
     for t in htags:
@@ -100,17 +102,33 @@ for d in decks:
                 if r["id"] not in specs and r["image"].endswith(f"{r['id']}.svg"): warnings.append(f"{where}: no row in image_specs.csv")
         continue
 
-    # ---- knowledge deck ----
-    if not d["source_title"] and not d["source_url"]: warnings.append(f"decks.csv {code}: knowledge deck without a source")
-    points = read(path, POINT_COLS); total_cards += len(points)
+    # ---- knowledge / leetcode deck ----
+    lc = kind == "leetcode"
+    if not d["source_title"] and not d["source_url"] and not lc: warnings.append(f"decks.csv {code}: knowledge deck without a source")
+    points = read(path, LC_COLS if lc else POINT_COLS); total_cards += len(points)
     qpath = f"{ROOT}/data/questions/{code}.csv"
     questions = read(qpath, QUESTION_COLS) if os.path.exists(qpath) else []
-    if not questions: errors.append(f"missing or empty data/questions/{code}.csv")
+    if not questions and (points or not lc): errors.append(f"missing or empty data/questions/{code}.csv")
     total_q += len(questions)
     by_card = {}
     for q in questions: by_card.setdefault(q["card_id"], []).append(q)
     pids = set()
-    for n, p in enumerate(points, start=2):
+    if lc:
+        for n, p in enumerate(points, start=2):
+            where = f"cards/{code}.csv line {n} ({p['id']} {p['title_en']})"
+            if p["deck"] != d["deck"]: errors.append(f"{where}: deck should be '{d['deck']}'")
+            if not re.fullmatch(rf"{re.escape(code)}-\d{{4}}", p["id"]): errors.append(f"{where}: id should look like {code}-0001")
+            if p["id"] in pids: errors.append(f"{where}: duplicate id")
+            pids.add(p["id"])
+            for f in ["number", "title_en", "title_zh", "difficulty", "url", "points_en", "points_zh", "code"]:
+                if not p[f].strip(): errors.append(f"{where}: missing {f}")
+            if p["difficulty"] not in ("Easy", "Medium", "Hard"): errors.append(f"{where}: difficulty must be Easy, Medium or Hard")
+            if len(p["points_en"].split("|")) != len(p["points_zh"].split("|")): errors.append(f"{where}: points_en and points_zh need the same number of items")
+            if p["code"].count("⟦") != p["code"].count("⟧") or "⟦" not in p["code"]: errors.append(f"{where}: code needs balanced ⟦…⟧ blanks (at least one)")
+            if bool(p["explanation_en"].strip()) != bool(p["explanation_zh"].strip()): errors.append(f"{where}: explanation must be in both languages")
+            qs = by_card.get(p["id"], [])
+            if not 1 <= len(qs) <= 3: errors.append(f"{where}: needs 1–3 questions (has {len(qs)})")
+    for n, p in enumerate([] if lc else points, start=2):
         where = f"cards/{code}.csv line {n} ({p['id']} {p['title_en']})"
         if p["deck"] != d["deck"]: errors.append(f"{where}: deck should be '{d['deck']}'")
         if not re.fullmatch(rf"{re.escape(code)}-\d{{4}}", p["id"]): errors.append(f"{where}: id should look like {code}-0001")
@@ -148,6 +166,10 @@ for d in decks:
         t = q["qtype"]
         if t not in QTYPES: errors.append(f"{where}: qtype must be one of {sorted(QTYPES)}"); continue
         if not q["prompt_en"].strip() or not q["prompt_zh"].strip(): errors.append(f"{where}: prompt needs English and Chinese")
+        if t == "code_fill":
+            if not lc: errors.append(f"{where}: code_fill questions belong to leetcode decks")
+            continue
+        if lc: continue
         if not q["quote"].strip(): errors.append(f"{where}: missing quote (verbatim text, or a § section locator for copyrighted sources)")
         if not q["quote_zh"].strip(): warnings.append(f"{where}: missing quote_zh (translation, or the Chinese § locator)")
         elif q["quote"].strip().startswith("§") != q["quote_zh"].strip().startswith("§"):
@@ -178,14 +200,17 @@ else:
         if "decks" in daily: errors.append("daily.json: per-deck 'decks' was replaced by per-folder 'folders'")
         dd = daily.get("folders", {})
         used = set()
+        listed = dd if isinstance(dd, dict) else {}
         for d in decks:
             ft = [t for t in d["tags"].split() if "::" in t]
-            if ft: used.add("::".join(ft[0].split("::")[:2]))
+            if not ft: continue
+            parts = ft[0].split("::")
+            pref = ["::".join(parts[:i]) for i in range(len(parts), 0, -1)]
+            used.add(next((x for x in pref if x in listed), "::".join(parts[:2])))
         if not isinstance(dd, dict): errors.append("daily.json: folders must be an object {folder tag: number}")
         else:
             for k, v in dd.items():
-                if k.count("::") != 1: errors.append(f"daily.json: '{k}' must be a second-level folder tag like language::chinese")
-                elif k not in folders: errors.append(f"daily.json: folder '{k}' has no row in folders.csv")
+                if k not in folders: errors.append(f"daily.json: folder '{k}' has no row in folders.csv")
                 elif k not in used: warnings.append(f"daily.json: no deck is in folder '{k}'")
                 if not isint(v): errors.append(f"daily.json: {k} must be a whole number ≥ 0")
             for k in sorted(used - set(dd)): warnings.append(f"daily.json: folder '{k}' not listed — uses default")

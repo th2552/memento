@@ -1,0 +1,27 @@
+id,deck,number,title_en,title_zh,difficulty,url,alt_url,keywords_en,keywords_zh,points_en,points_zh,explanation_en,explanation_zh,code_lang,code,source,tags,image
+lc-arrays-hashing-0001,Arrays & Hashing,1,Two Sum,两数之和,Easy,https://leetcode.com/problems/two-sum/,https://leetcode.cn/problems/two-sum/,,,"Brute force: time O(n^2), space O(1)|Optimal: time O(n), space O(n)|How can you find the corresponding number to the sum? → it is target − nums[i]|Can you store something to make that lookup O(1)? → a map from value to index of the numbers seen so far",暴力解法：时间 O(n^2)，空间 O(1)|最优解法：时间 O(n)，空间 O(n)|怎样找到能凑成 target 的另一个数？→ 就是 target − nums[i]|能不能存点什么让这个查找变成 O(1)？→ 用 HashMap 记录已经见过的数 → 下标,"One pass: for each number, check whether its complement has been seen; if not, remember this number.",只遍历一次：每个数先查它的补数是否出现过，没有就把自己存进去。,java,"class Solution {
+    public int[] twoSum(int[] nums, int target) {
+        Map<Integer,Integer> map = new HashMap<>();
+        for (int i = 0; i < nums.length; i++) {
+            ⟦int req = target - nums[i];⟧
+            if (⟦map.containsKey(req)⟧) {
+                ⟦return new int[]{i, map.get(req)};‖return new int[]{map.get(req), i};⟧
+            } else {
+                ⟦map.put(nums[i], i);⟧
+            }
+        }
+        return null;
+    }
+}",her notes,topic::hash-map,
+lc-arrays-hashing-0002,Arrays & Hashing,49,Group Anagrams,字母异位词分组,Medium,https://leetcode.com/problems/group-anagrams/,https://leetcode.cn/problems/group-anagrams/,,,"What makes two strings anagrams? → same characters, same counts, so they share a canonical signature|Turn the signature into a HashMap key: sort the characters (or encode the counts) and use the String|Why not char[] / int[] as the key? → arrays don't override equals()/hashCode(), so equal contents are different keys|Sorting (O(k log k)) beats a Map<Character,Integer> count (O(k)) in practice: no boxing, cache-friendly; k is small|Avoid containsKey + get/put: computeIfAbsent(key, k -> new ArrayList<>()).add(str)|Time O(n · k log k), space O(n · k)","什么时候两个字符串互为字母异位词？→ 字符和次数都相同，所以共享同一个「标准特征」|把特征变成 HashMap 的 key：把字符排序（或把频次编码）后转成 String|为什么不能直接用 char[] / int[] 当 key？→ 数组没有重写 equals()/hashCode()，内容相同也是不同的 key|排序 O(k log k) 实际上比 Map<Character,Integer> 计数 O(k) 快：没有装箱、缓存友好，k 很小|避免 containsKey 再 get/put 两次查找：用 computeIfAbsent(key, k -> new ArrayList<>()).add(str)|时间 O(n · k log k)，空间 O(n · k)","""eat"", ""tea"" → sorted ""aet"" → same key → same group.","""eat""、""tea"" 排序后都是 ""aet"" → key 相同 → 分到同一组。",java,"class Solution {
+    public List<List<String>> groupAnagrams(String[] strs) {
+        Map<String, List<String>> map = new HashMap<>();
+        for (String str : strs) {
+            char[] chars = str.toCharArray();
+            ⟦Arrays.sort(chars);⟧
+            String key = ⟦new String(chars)‖String.valueOf(chars)⟧;
+            ⟦map.computeIfAbsent(key, k -> new ArrayList<>()).add(str);⟧
+        }
+        return ⟦new ArrayList<>(map.values())⟧;
+    }
+}",Notion: Group Anagrams — Review Notes,topic::hash-map topic::sorting,

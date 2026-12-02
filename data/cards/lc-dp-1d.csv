@@ -1,0 +1,33 @@
+id,deck,number,title_en,title_zh,difficulty,url,alt_url,keywords_en,keywords_zh,points_en,points_zh,explanation_en,explanation_zh,code_lang,code,source,tags,image
+lc-dp-1d-0001,1-D Dynamic Programming,70,Climbing Stairs,爬楼梯,Easy,https://leetcode.com/problems/climbing-stairs/,https://leetcode.cn/problems/climbing-stairs/,,,"Look at the LAST step: you came from n−1 or n−2 → ways(n) = ways(n−1) + ways(n−2) (Fibonacci)|Naive recursion: time O(2^n), space O(n) — same subproblems recomputed|Memoization: time O(n), space O(n) — remember to cache the final a + b in arr[n] too|Bottom-up with two rolling variables: time O(n), space O(1)|Pattern: if DP looks back a fixed number of steps, shrink the array to a few variables",看最后一步：从 n−1 或 n−2 上来 → ways(n) = ways(n−1) + ways(n−2)（斐波那契）|朴素递归：时间 O(2^n)，空间 O(n)——同样的子问题被反复计算|记忆化：时间 O(n)，空间 O(n)——别忘了把最终结果 a + b 也存进 arr[n]|自底向上 + 两个滚动变量：时间 O(n)，空间 O(1)|规律：DP 只往回看固定几步时，可以把数组压缩成几个变量,Optimal substructure + overlapping subproblems = dynamic programming.,最优子结构 + 重叠子问题 = 动态规划。,java,"class Solution {
+    public int climbStairs(int n) {
+        if (n < 3) return n;
+        int a = 1, b = 2;
+        for (int i = 3; i <= n; i++) {
+            ⟦int tmp = b;⟧
+            ⟦b = a + b;⟧
+            ⟦a = tmp;⟧
+        }
+        return b;
+    }
+}",Notion: LeetCode: Climbing Stairs,topic::dynamic-programming topic::fibonacci,
+lc-dp-1d-0002,1-D Dynamic Programming,746,Min Cost Climbing Stairs,使用最小花费爬楼梯,Easy,https://leetcode.com/problems/min-cost-climbing-stairs/,https://leetcode.cn/problems/min-cost-climbing-stairs/,,,"Sub-problem: the min cost to reach the top starting from step i|So iterate from right to left: cost[i] += min(cost[i+1], cost[i+2])|You may start on step 0 or 1 → answer is min(cost[0], cost[1])|Time O(n), space O(1) (reusing the input array)","子问题：从第 i 级出发到达楼顶的最小花费|所以从右往左算：cost[i] += min(cost[i+1], cost[i+2])|可以从第 0 级或第 1 级出发 → 答案是 min(cost[0], cost[1])|时间 O(n)，空间 O(1)（复用输入数组）","[10,15,20]: from step 1 pay 15 and jump two steps to the top → 15.","[10,15,20]：从第 1 级付 15，跨两级到顶 → 15。",java,"class Solution {
+    public int minCostClimbingStairs(int[] cost) {
+        int n = cost.length;
+        for (int i = n - 3; i >= 0; i--) {
+            ⟦cost[i] += Math.min(cost[i + 1], cost[i + 2]);⟧
+        }
+        return ⟦Math.min(cost[0], cost[1])⟧;
+    }
+}",Notion: Leetcode (notes); code by Claude,topic::dynamic-programming,
+lc-dp-1d-0003,1-D Dynamic Programming,198,House Robber,打家劫舍,Medium,https://leetcode.com/problems/house-robber/,https://leetcode.cn/problems/house-robber/,,,"1. Find the recursive relation: rob(i) = max(rob(i−1), rob(i−2) + nums[i])|2. Recursive (top-down) → 3. recursive + memo (top-down)|4. Iterative + memo array (bottom-up)|5. Iterative + 2 variables (bottom-up): only the last two results are needed|Time O(n), space O(1)","1. 找递推关系：rob(i) = max(rob(i−1), rob(i−2) + nums[i])|2. 递归（自顶向下）→ 3. 递归 + 记忆化（自顶向下）|4. 迭代 + 记忆数组（自底向上）|5. 迭代 + 两个变量（自底向上）：只需要前两个结果|时间 O(n)，空间 O(1)","Each house: either skip it (keep rob2) or rob it (rob1 + num, since the neighbour must be skipped).",每间房：要么不偷（保持 rob2），要么偷（rob1 + num，因为相邻那间不能偷）。,java,"class Solution {
+    public int rob(int[] nums) {
+        int rob1 = 0, rob2 = 0;
+        for (int num : nums) {
+            ⟦int tmp = Math.max(rob1 + num, rob2);⟧
+            ⟦rob1 = rob2;⟧
+            ⟦rob2 = tmp;⟧
+        }
+        return rob2;
+    }
+}",Notion: Leetcode (notes); code by Claude,topic::dynamic-programming,

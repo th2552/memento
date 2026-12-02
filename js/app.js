@@ -5,7 +5,7 @@ import { toneHints, stressHint, speak, canSpeak } from "./pronounce.js";
 import { CARD_COLS, detectAndParse } from "./importers.js";
 import { ACHIEVEMENTS } from "./achievements.js";
 import { normalize, checkTyped, maskText, meaningOptions, wordOptions, hintFor, canType, glossOf, deriveAnswer } from "./quiz.js";
-import { bi, list, langToggle, pickQuestion, answerForms, knowledgeFront, knowledgeBack, questionView, recognitionOptions, searchText, sourceOf } from "./knowledge.js";
+import { bi, list, langToggle, pickQuestion, answerForms, knowledgeFront, knowledgeBack, questionView, recognitionOptions, searchText, sourceOf, checkCode } from "./knowledge.js";
 
 // ---------- state ----------
 let decks = [], cards = [], byId = new Map(), folderNames = new Map();
@@ -19,7 +19,9 @@ const tagsOf = c => (c.tags || "").split(/\s+/).filter(Boolean);
 const deckByName = name => decks.find(d => d.deck === name);
 const deckOf = c => deckByName(c.deck) || { code: "custom", deck: c.deck, kind: "language", tts_lang: "en-US", reading_type: "", color: "#555" };
 const isK = c => c?.kind === "knowledge";
+const isKDeck = d => d?.kind === "knowledge" || d?.kind === "leetcode";   // leetcode problems reuse the knowledge mechanics
 const K_POINT_COLS = ["id", "deck", "title_en", "title_zh", "path_en", "path_zh", "keywords_en", "keywords_zh", "points_en", "points_zh", "explanation_en", "explanation_zh", "source", "tags", "image"];
+const LC_COLS = ["id", "deck", "number", "title_en", "title_zh", "difficulty", "url", "alt_url", "keywords_en", "keywords_zh", "points_en", "points_zh", "explanation_en", "explanation_zh", "code_lang", "code", "source", "tags", "image"];
 const K_QUESTION_COLS = ["id", "card_id", "qtype", "prompt_en", "prompt_zh", "answer", "answer_zh", "choices_en", "choices_zh", "hint_en", "hint_zh", "quote", "quote_zh"];
 const KL = () => S().kLang || "both";
 const S = () => store.data.settings;
@@ -37,8 +39,13 @@ async function boot() {
   // one card file per deck; knowledge decks also have a questions file
   const loaded = await Promise.all(decks.map(async d => {
     const rows = parseCSV(await get(`data/cards/${d.code}.csv`));
-    if (d.kind !== "knowledge") return rows.map(c => ({ ...c, kind: "language" }));
-    const qs = parseCSV(await get(`data/questions/${d.code}.csv`));
+    if (!isKDeck(d)) return rows.map(c => ({ ...c, kind: "language" }));
+    const qs = rows.length ? parseCSV(await get(`data/questions/${d.code}.csv`)) : [];
+    if (d.kind === "leetcode") {   // path = the category folder
+      const tag = (d.tags || "").split(/\s+/).find(t => t.includes("::")) || "";
+      return rows.map(c => ({ ...c, kind: "knowledge", lc: true, path_en: d.deck, path_zh: folderNames.get(tag)?.name_zh || d.deck,
+                              front: `${c.number}. ${c.title_en}`, questions: qs.filter(q => q.card_id === c.id) }));
+    }
     return rows.map(c => ({ ...c, kind: "knowledge", front: c.title_en, questions: qs.filter(q => q.card_id === c.id) }));
   }));
   rebuildCards(loaded.flat());
@@ -94,7 +101,14 @@ function scopeCards(deckCode, tags) {
 // Daily new-card quota per second-level folder (语言 › 中文, 技术 › 系统设计 …), hard-coded in data/daily.json.
 // 学习全部 lets her override the numbers for today (saved in today's log as newOverride).
 let daily = { default: 10, folders: {} };
-const quotaKey = d => { const t = (d.tags || "").split(/\s+/).find(x => x.includes("::")); return t ? t.split("::").slice(0, 2).join("::") : ""; };
+// A deck's quota folder: the deepest prefix of its first folder tag listed in daily.json, else its second-level folder.
+const quotaKey = d => {
+  const t = (d.tags || "").split(/\s+/).find(x => x.includes("::"));
+  if (!t) return "";
+  const parts = t.split("::");
+  for (let i = parts.length; i > 0; i--) { const k = parts.slice(0, i).join("::"); if (Number.isInteger(daily.folders?.[k])) return k; }
+  return parts.slice(0, 2).join("::");
+};
 const quotaDefault = k => Number.isInteger(daily.folders[k]) ? Math.max(0, daily.folders[k]) : daily.default;
 const quotaOverride = () => store.today().newOverride || {};
 const quotaOf = k => Number.isInteger(quotaOverride()[k]) ? Math.max(0, quotaOverride()[k]) : quotaDefault(k);
@@ -198,7 +212,7 @@ const hl = (text, q) => {
 
 function deckRow(d, { indent = 0, showPath = false, q = "" } = {}) {
   const s = deckStats(d), sel = store.data.deckFilters[d.code] || [];
-  const unit = d.kind === "knowledge" ? "个知识点" : "张";
+  const unit = d.kind === "leetcode" ? "题" : d.kind === "knowledge" ? "个知识点" : "张";
   const src = d.kind === "knowledge" && (d.source_url || d.source_title)
     ? " · " + esc(/^https?:/.test(d.source_url) ? new URL(d.source_url).hostname.replace(/^www\./, "") : "本地笔记") : "";
   const path = showPath ? folderTagsOf(d).map(folderPath).join("；") : "";
@@ -486,7 +500,7 @@ function renderStudy() {
     return;
   }
   session.shownAt = Date.now();
-  session.hintLevel = 0; session.result = null; session.options = null; session.kRevealed = false; session.lastSettle = null;
+  session.hintLevel = 0; session.result = null; session.options = null; session.kRevealed = false; session.lastSettle = null; session.codeTyped = null; session.codeCheck = null;
   drawQuiz();
   window.scrollTo(0, 0);
 }
@@ -591,12 +605,12 @@ function drawKnowledge() {
   const r = session.round, c = byId.get(session.current), d = deckOf(c), lang = KL();
   const item = r.phase === 2 ? r.p2[0] : null, q = curQ(c, item);
   const badge = r.phase === 1 ? `<span class="badge">① 过一遍</span>${statusBadge(c)}`
-    : item.rated ? `<span class="badge learn">🔁 再来一次 · 答对才能过</span>` : `<span class="badge new">② 测验${q ? " · " + ({ fill_blank: "填空", mcq: "选择", true_false: "判断", short_answer: "简答", flashcard: "问答" }[q.qtype] || "") : ""}</span>`;
+    : item.rated ? `<span class="badge learn">🔁 再来一次 · 答对才能过</span>` : `<span class="badge new">② 测验${q ? " · " + ({ fill_blank: "填空", mcq: "选择", true_false: "判断", short_answer: "简答", flashcard: "问答", code_fill: "补全代码" }[q.qtype] || "") : ""}</span>`;
   const meta = `<div class="card-meta k-meta">${badge}<span class="muted small">${esc(c.deck)}</span>${langToggle(lang)}</div>`;
   let body = "", bar = "";
   if (r.phase === 1) {
     if (!r.revealed) {
-      body = `${knowledgeFront(c, lang)}<p class="muted small">关键词只是提示，不会直接给出答案。能把每一点讲清楚，就算「知道」。</p>`;
+      body = c.lc ? knowledgeFront(c, lang) : `${knowledgeFront(c, lang)}<p class="muted small">关键词只是提示，不会直接给出答案。能把每一点讲清楚，就算「知道」。</p>`;
       bar = `<div class="ask-row"><button class="btn wide unsure" id="q-unsure">🤔 不太熟 <kbd>1</kbd></button><button class="btn primary wide" id="q-know">🙂 我知道 <kbd>2</kbd></button></div>`;
     } else {
       body = `<div class="back">${knowledgeBack(c, d, lang)}</div>`;
@@ -609,9 +623,10 @@ function drawKnowledge() {
       <p class="muted small center">哪个是正确答案？</p>
       <div class="options">${session.options.map((o, i) => `<button class="opt" data-i="${i}"><b>${i + 1}</b> ${bi(o.en, o.zh, lang)}</button>`).join("")}</div>`;
   } else {
-    const v = questionView(q, lang, { options: session.options, hintLevel: session.hintLevel, revealed: session.kRevealed });
+    const v = questionView(q, lang, { options: session.options, hintLevel: session.hintLevel, revealed: session.kRevealed, card: c, typed: session.codeTyped, check: session.codeCheck });
     session.options = v.options;
-    body = `<div class="k-tag muted small">知识点：${bi(c.title_en, c.title_zh, lang, { block: false })}${c.questions.length > 1 ? ` · 第 ${c.questions.indexOf(q) + 1}/${c.questions.length} 题` : ""}</div>${v.html}`;
+    body = q.qtype === "code_fill" ? v.html
+      : `<div class="k-tag muted small">知识点：${bi(c.title_en, c.title_zh, lang, { block: false })}${c.questions.length > 1 ? ` · 第 ${c.questions.indexOf(q) + 1}/${c.questions.length} 题` : ""}</div>${v.html}`;
     if (SELF_GRADED.includes(q.qtype) && session.kRevealed && !session.result)
       bar = `<div class="ask-row"><button class="btn wide unsure" id="q-selfno">没答对 <kbd>1</kbd></button><button class="btn primary wide" id="q-selfyes">答对了 <kbd>2</kbd></button></div>`;
   }
@@ -637,12 +652,36 @@ function drawKnowledge() {
     $("#type-form").onsubmit = e => { e.preventDefault(); kTyped(inp.value); };
     $("#q-giveup")?.addEventListener("click", () => kTyped(""));
   }
+  const cform = $("#code-form");
+  if (cform) {
+    const ins = [...cform.querySelectorAll(".code-in:not([disabled])")];
+    if (!session.result && ins.length) setTimeout(() => (ins.find(x => !x.value) || ins[0]).focus({ preventScroll: true }), 50);
+    cform.onsubmit = e => { e.preventDefault(); kCode(false); };
+    $("#q-giveup")?.addEventListener("click", () => kCode(true));
+    $("#q-hint")?.addEventListener("click", () => { session.codeTyped = codeValues(); session.hintLevel++; drawKnowledge(); });
+  } else
   $("#q-hint")?.addEventListener("click", () => { session.hintLevel++; const v = inp?.value; drawKnowledge(); if (inp) $("#type-in").value = v || ""; });
   $("#q-reveal")?.addEventListener("click", kReveal);
   $("#q-selfyes")?.addEventListener("click", () => settleK("correct"));
   $("#q-selfno")?.addEventListener("click", () => settleK("wrong"));
 }
 function kReveal() { session.kRevealed = true; drawKnowledge(); }
+// code_fill: one value per blank (blanks revealed by hints count as given)
+function codeValues() {
+  const out = [...(session.codeTyped || [])];
+  view().querySelectorAll("#code-form .code-in").forEach(x => { out[+x.dataset.blank] = x.value; });
+  return out;
+}
+function kCode(giveUp) {
+  if (session.result) return;
+  const c = byId.get(session.current);
+  const typed = giveUp ? [] : codeValues();
+  const check = checkCode(c.code, typed);
+  session.codeTyped = typed; session.codeCheck = check;
+  const wrong = check.filter(x => !x.ok).length;
+  drawKnowledge();
+  settleK(giveUp ? "giveup" : wrong ? "wrong" : "correct", String(wrong));
+}
 function kPick(i) {
   if (session.result) return;
   view().querySelectorAll(".opt").forEach((b, k) => {
@@ -686,6 +725,20 @@ function settleK(verdict, typed = "", redraw = false) {
     } else {
       msg = typed ? `❌ 不对，你写的是「${esc(typed)}」` : "❌ 没写出来";
       buttons = [["继续（稍后再考）", "primary", go2(() => { rate(1); retry(missType); })]];
+    }
+  } else if (q.qtype === "code_fill") {
+    const hinted = session.hintLevel > 0;
+    if (verdict === "correct") {
+      msg = hinted ? "✅ 全部写对（用了提示）" : !first ? "🎉 写对了，过关！" : "✅ 全部写对！";
+      buttons = first && !hinted && !item.unsure
+        ? [["太简单了", "", go2(() => { rate(4); pass(); })], ["继续 · 记得", "primary", go2(() => { rate(3); pass(); })]]
+        : [["继续", "primary", go2(() => { rate(hinted ? 2 : 3); pass(); })]];
+    } else if (verdict === "wrong") {
+      msg = `❌ 有 ${typed} 处和参考答案不一样（红色，箭头后是参考答案）。写法不同但逻辑等价的话，可以算对。`;
+      buttons = [["算错，稍后再考", "", go2(() => { rate(1); retry("kq"); })], ["我的写法也对", "primary", go2(() => { rate(hinted ? 2 : 3); pass(); })]];
+    } else {
+      msg = "没关系，看一下思路和代码，稍后再考";
+      buttons = [["继续（稍后再考）", "primary", go2(() => { rate(1); retry("kq"); })]];
     }
   } else if (SELF_GRADED.includes(q.qtype)) {
     if (verdict === "correct") { msg = first ? "✅ 答对了" : "🎉 这次答对了，过关！"; buttons = [["继续", "primary", go2(() => { rate(3); pass(); })]]; }
@@ -908,7 +961,7 @@ function undoQuiz() {
   session.round = u.round; session.roundNo = u.roundNo; session.queue = u.queue; session.done = u.done; session.qundo = null;
   store.save(); updateStreakPill();
   session.current = u.round.phase === 1 ? u.round.p1[u.round.i] : u.round.p2[0]?.id;
-  session.result = null; session.hintLevel = 0; session.options = null; session.kRevealed = false; session.lastSettle = null; session.shownAt = Date.now();
+  session.result = null; session.hintLevel = 0; session.options = null; session.kRevealed = false; session.lastSettle = null; session.codeTyped = null; session.codeCheck = null; session.shownAt = Date.now();
   if (!session.current) return renderStudy();
   drawQuiz();
 }
@@ -1235,9 +1288,9 @@ function renderSettings() {
   };
   $("#exp-csv").onclick = () => {
     const d = decks.find(x => x.code === $("#exp-deck").value), mine = cards.filter(c => c.deck === d.deck);
-    if (d.kind !== "knowledge") return download(`${d.code}.csv`, toCSV(mine, CARD_COLS), "text/csv");
+    if (!isKDeck(d)) return download(`${d.code}.csv`, toCSV(mine, CARD_COLS), "text/csv");
     // knowledge deck: the points file and the questions file, same columns as in the repo
-    download(`${d.code}.csv`, toCSV(mine, K_POINT_COLS), "text/csv");
+    download(`${d.code}.csv`, toCSV(mine, d.kind === "leetcode" ? LC_COLS : K_POINT_COLS), "text/csv");
     setTimeout(() => download(`${d.code}-questions.csv`, toCSV(mine.flatMap(c => c.questions), K_QUESTION_COLS), "text/csv"), 400);
   };
   $("#imp-cards").onchange = async e => {

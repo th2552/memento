@@ -58,6 +58,7 @@ export function sourceBlock(card, deck, quotes = []) {
 
 // Phase 1 front: topic › subtopic, title, keyword cues (never the answers).
 export function knowledgeFront(c, lang) {
+  if (c.lc) return lcFront(c, lang);
   const ke = list(c.keywords_en), kz = list(c.keywords_zh);
   return `
     <div class="k-path">${bi(c.path_en, c.path_zh, lang, { block: false })} ›</div>
@@ -67,6 +68,7 @@ export function knowledgeFront(c, lang) {
 
 // Back: key points, explanation, source with verbatim quotes (+ translation) or section locators, tags.
 export function knowledgeBack(c, deck, lang, q = null) {
+  if (c.lc) return lcBack(c, lang);
   const pe = list(c.points_en), pz = list(c.points_zh);
   const quotes = q ? [q] : (c.questions || []).filter(x => x.quote);
   const n = (c.questions || []).length;
@@ -93,6 +95,7 @@ export function questionView(q, lang, state) {
     const options = state.options || [{ en: "True", zh: "对", correct: q.answer === "true" }, { en: "False", zh: "错", correct: q.answer === "false" }];
     return { options, html: `${prompt}<div class="options tf">${options.map((o, i) => `<button class="opt" data-i="${i}"><b>${i + 1}</b> ${bi(o.en, o.zh, lang, { block: false })}</button>`).join("")}</div>` };
   }
+  if (q.qtype === "code_fill") return { options: null, html: codeFillView(state.card, q, lang, state) };
   if (q.qtype === "fill_blank") {
     return { options: null, html: `${prompt}
       <form id="type-form" class="type-form" autocomplete="off">
@@ -140,5 +143,92 @@ export function recognitionOptions(q, deckQuestions) {
 }
 
 export function searchText(c) {
-  return [c.title_en, c.title_zh, c.path_en, c.path_zh, c.keywords_en, c.keywords_zh, c.points_en, c.points_zh, c.explanation_en, c.explanation_zh].join(" ");
+  return [c.number, c.title_en, c.title_zh, c.path_en, c.path_zh, c.keywords_en, c.keywords_zh, c.points_en, c.points_zh, c.explanation_en, c.explanation_zh].join(" ");
+}
+
+// ---------- LeetCode problems (deck kind = leetcode) ----------
+// Card: number, title, difficulty, url(s), points = solving notes, code = solution with ⟦…⟧ around the parts the quiz hides.
+// Inside a blank, ‖ separates other accepted answers: ⟦return new int[]{i, j};‖return new int[]{j, i};⟧
+
+// code → [{text} | {blank: i, alts: [...]}]
+export function codeParts(code) {
+  const parts = [];
+  let i = 0, k = 0;
+  const re = /⟦([\s\S]*?)⟧/g;
+  let m;
+  while ((m = re.exec(code || ""))) {
+    if (m.index > i) parts.push({ text: code.slice(i, m.index) });
+    parts.push({ blank: k++, alts: m[1].split("‖") });
+    i = re.lastIndex;
+  }
+  if (i < (code || "").length) parts.push({ text: code.slice(i) });
+  return parts;
+}
+export const codePlain = code => codeParts(code).map(p => p.text ?? p.alts[0]).join("");
+const blanksOf = code => codeParts(code).filter(p => p.alts);
+const normCode = s => String(s || "").replace(/\s+/g, "").replace(/;+$/, "");
+// typed[i] vs each blank's accepted answers → [{ok, expected}]
+export function checkCode(code, typed) {
+  return blanksOf(code).map((b, i) => ({ ok: b.alts.some(a => normCode(a) === normCode(typed[i])), expected: b.alts[0] }));
+}
+export const codeHintTotal = c => list(c.points_en).length + blanksOf(c.code).length;
+
+const DIFF = { Easy: ["简单", "easy"], Medium: ["中等", "medium"], Hard: ["困难", "hard"] };
+function lcHead(c, lang, small = false) {
+  const [dz, cls] = DIFF[c.difficulty] || [c.difficulty, ""];
+  return `<div class="k-path">LeetCode › ${bi(c.path_en, c.path_zh, lang, { block: false })} ›</div>
+    <h2 class="k-title ${small ? "sm" : ""}"><span class="lc-num">${esc(c.number)}.</span> ${bi(c.title_en, c.title_zh, lang, { block: false })}</h2>
+    <div class="lc-meta"><span class="lc-diff ${cls}">${lang === "en" ? esc(c.difficulty) : dz}</span>${lcLinks(c)}</div>`;
+}
+function lcLinks(c) {
+  const a = (u, label) => u ? `<a class="lc-link" href="${esc(u)}" target="_blank" rel="noopener">${label} ↗</a>` : "";
+  return a(c.url, /leetcode\.cn/.test(c.url) ? "力扣" : /neetcode/.test(c.url) ? "NeetCode" : "LeetCode")
+    + a(c.alt_url, /leetcode\.cn/.test(c.alt_url) ? "力扣 (cn)" : /neetcode/.test(c.alt_url) ? "NeetCode" : "链接");
+}
+function lcFront(c, lang) {
+  const ke = list(c.keywords_en), kz = list(c.keywords_zh);
+  return `${lcHead(c, lang)}
+    ${ke.length ? `<ul class="k-keywords">${ke.map((k, i) => `<li><span>${bi(k, kz[i], lang)}</span></li>`).join("")}</ul>` : ""}
+    <p class="muted small">先想清楚思路、数据结构和时间 / 空间复杂度，再决定「我知道」还是「不太熟」。</p>`;
+}
+function codeBlock(c, { mark = true } = {}) {
+  const html = codeParts(c.code).map(p => p.text != null ? esc(p.text) : mark ? `<mark class="code-key">${esc(p.alts[0])}</mark>` : esc(p.alts[0])).join("");
+  return `<pre class="code-block" data-lang="${esc(c.code_lang || "")}"><code>${html}</code></pre>`;
+}
+function lcBack(c, lang) {
+  const pe = list(c.points_en), pz = list(c.points_zh);
+  return `${lcHead(c, lang, true)}
+    <div class="field"><div class="label">思路</div><ul class="k-points">${pe.map((p, i) => `<li>${bi(p, pz[i], lang)}</li>`).join("")}</ul></div>
+    ${c.explanation_en || c.explanation_zh ? `<div class="field"><div class="label">解释</div><div class="k-expl">${bi(c.explanation_en, c.explanation_zh, lang)}</div></div>` : ""}
+    <div class="field"><div class="label">代码 <span class="muted small">（高亮 = 测验要填的部分）</span></div>${codeBlock(c)}</div>
+    ${c.source ? `<p class="muted small">笔记来源：${esc(c.source)}</p>` : ""}
+    <div class="tags">${(c.tags || "").split(/\s+/).filter(Boolean).map(t => `<span class="tag sm">${esc(t)}</span>`).join("")}</div>`;
+}
+// The fill-in view. state: { hintLevel, typed: [...], check: [{ok, expected}] | null }
+function codeFillView(c, q, lang, state) {
+  const pe = list(c.points_en), pz = list(c.points_zh);
+  const blanks = blanksOf(c.code), h = state.hintLevel || 0;
+  const shownNotes = Math.min(h, pe.length), shownBlanks = Math.max(0, h - pe.length);
+  const typed = state.typed || [], check = state.check;
+  const done = !!check;
+  const code = codeParts(c.code).map(p => {
+    if (p.text != null) return esc(p.text);
+    const i = p.blank, given = i < shownBlanks, exp = p.alts[0];
+    const val = given ? exp : (typed[i] ?? "");
+    const cls = check ? (check[i].ok ? "right" : "wrong") : given ? "given" : "";
+    const w = Math.max(8, Math.min(60, exp.length + 2));
+    return `<input class="code-in ${cls}" data-blank="${i}" value="${esc(val)}" style="width:${w}ch" ${given || done ? "disabled" : ""} autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="第 ${i + 1} 处">`
+      + (check && !check[i].ok ? `<span class="code-exp">→ ${esc(exp)}</span>` : "");
+  }).join("");
+  const total = pe.length + blanks.length;
+  return `${lcHead(c, lang, true)}
+    <div class="k-prompt">${lang === "zh" ? esc(q.prompt_zh || "补全缺失的代码") : esc(q.prompt_en || "Fill in the missing code")}${lang === "both" && q.prompt_zh ? ` <span class="zh-inline">${esc(q.prompt_zh)}</span>` : ""}</div>
+    ${shownNotes ? `<ul class="k-points hint-notes">${pe.slice(0, shownNotes).map((p, i) => `<li>${bi(p, pz[i], lang)}</li>`).join("")}</ul>` : ""}
+    <form id="code-form" autocomplete="off"><pre class="code-block fill" data-lang="${esc(c.code_lang || "")}"><code>${code}</code></pre>
+      ${done ? "" : `<div class="row gap center code-actions">
+        <button class="btn primary" type="submit">检查</button>
+        ${h < total ? `<button class="btn sm" type="button" id="q-hint">💡 提示（${h + 1}/${total}）</button>` : ""}
+        <button class="btn sm" type="button" id="q-giveup">😶 想不起来</button>
+      </div>`}</form>
+    ${done ? "" : `<p class="muted small center">提示先逐条显示思路，再逐行给出代码；用了提示会记为「困难」。空格和行尾分号不影响判断。</p>`}`;
 }

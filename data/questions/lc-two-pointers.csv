@@ -1,0 +1,2 @@
+id,card_id,qtype,prompt_en,prompt_zh,answer,answer_zh,choices_en,choices_zh,hint_en,hint_zh,quote,quote_zh
+lc-two-pointers-q001,lc-two-pointers-0001,code_fill,Fill in the missing code,补全缺失的代码,,,,,,,,
