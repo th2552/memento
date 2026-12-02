@@ -91,7 +91,7 @@ for d in decks:
                 if re.search(r"[（(]", a): warnings.append(f"{where}: answer '{a}' still has brackets")
             if code == "en-word" and not (r["reading"].startswith("/") and r["pronunciation"]):
                 errors.append(f"{where}: English words need /IPA/ in reading and a respelling in pronunciation")
-            if code == "zh-phrase" and not r["breakdown"].strip(): errors.append(f"{where}: 俗语 cards need a breakdown")
+            if code in ("zh-phrase", "zh-chengyu") and not r["breakdown"].strip(): errors.append(f"{where}: 成语/俗语 cards need a breakdown")
             if d["reading_type"] == "jyutping" and r["reading"] and not re.fullmatch(r"[a-z]+[1-6]( [a-z]+[1-6])*(（.*）)?", r["reading"]):
                 warnings.append(f"{where}: jyutping looks unusual: {r['reading']}")
             if "topic::" not in r["tags"]: warnings.append(f"{where}: no topic:: tag")

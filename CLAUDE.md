@@ -30,7 +30,7 @@ index.html, css/, js/       ← the app (no build step; loads data/ at runtime)
 
 ## Daily new cards (data/daily.json)
 
-`{"default": 10, "folders": {"<second-level folder tag>": <whole number ≥ 0>, …}}` — how many **new** cards per study day each **second-level folder** may introduce, shared by all decks in it (e.g. `language::chinese` covers zh-work, zh-slang, zh-phrase, zh-other; the decks take turns). A deck counts toward the folder of its first folder tag, cut to two levels (`tech::ai::integration` → `tech::ai`). `0` pauses a folder; folders not listed use `default`; due reviews are never capped. When a deck adds a new second-level folder, add its row here. The validator checks the tags and numbers.
+`{"default": 10, "folders": {"<second-level folder tag>": <whole number ≥ 0>, …}}` — how many **new** cards per study day each **second-level folder** may introduce, shared by all decks in it (e.g. `language::chinese` covers zh-work, zh-slang, zh-phrase, zh-chengyu, zh-other, zh-music; the decks take turns). A deck counts toward the folder of its first folder tag, cut to two levels (`tech::ai::integration` → `tech::ai`). `0` pauses a folder; folders not listed use `default`; due reviews are never capped. When a deck adds a new second-level folder, add its row here. The validator checks the tags and numbers.
 These are the defaults: 学习全部 opens a sheet where she can change the numbers **for today only** (saved in that day's progress log as `newOverride`); 设置 › 每天新卡 shows the values.
 
 Settings and learning progress (spaced-repetition state, check-ins, achievements) are **not** in the repo:
@@ -59,6 +59,7 @@ Current folders: 语言 › 中文 / 英文 / 日语 / 粤语 (`language::chines
 | zh-work | Chinese Words for Work | zh | pinyin with tone marks |
 | zh-slang | Chinese Slang | zh | pinyin |
 | zh-phrase | Chinese Phrases 俗语 | zh | pinyin, spaced per character |
+| zh-chengyu | Chinese Idioms 成语 | zh | pinyin, spaced per character |
 | zh-other | Chinese Other Words | zh | pinyin |
 | zh-music | Chinese Music Terms | zh | pinyin |
 | en-word | English Words | en | /IPA/ |
@@ -85,14 +86,14 @@ Current folders: 语言 › 中文 / 英文 / 日语 / 粤语 (`language::chines
 | explanation | English explanation (required for every Chinese card) |
 | my_example | her own example sentence(s), if she gave one |
 | example | an example sentence written by Claude (always include one) |
-| breakdown | 逐字解释 for 俗语/idioms/poetry: one line per character `字 pīnyīn：中文意思 — English`, last line `直译：…` |
+| breakdown | 逐字解释 for 成语/俗语/idioms/poetry: one line per character `字 pīnyīn：中文意思 — English`, last line `直译：…` |
 | my_note | her own romanisation / memory hint (e.g. Cantonese "Dap shui") |
 | tags | `learning-notes`, the list tag (e.g. `list-2`) and ≥1 `topic::<topic>` |
 | distractors | optional `\|`-separated confusable wrong words for "which word fits?" questions |
 | source | where the word came from, if known (URL or title). Empty for her current word lists — there is no source for them. |
 | image | `images/<id>.svg` |
 
-Required per deck: **Chinese** front, reading, meaning, english, explanation, example, topic tag (zh-phrase also breakdown) · **English Words** front, /IPA/ reading, respelling, meaning, example · **English Phrases** front, meaning, example (+ pronunciation for foreign words) · **Japanese** front, kana, romaji, 意味, english, chinese, example · **Cantonese** front (Traditional, as written in HK), Jyutping, Mandarin 释义, english, written-Cantonese example, my_note. All: `answer` (unless a contrast card) and `gloss`.
+Required per deck: **Chinese** front, reading, meaning, english, explanation, example, topic tag (zh-phrase and zh-chengyu also breakdown) · **English Words** front, /IPA/ reading, respelling, meaning, example · **English Phrases** front, meaning, example (+ pronunciation for foreign words) · **Japanese** front, kana, romaji, 意味, english, chinese, example · **Cantonese** front (Traditional, as written in HK), Jyutping, Mandarin 释义, english, written-Cantonese example, my_note. All: `answer` (unless a contrast card) and `gloss`.
 
 ### Vocab quiz fields
 
@@ -107,6 +108,8 @@ Required per deck: **Chinese** front, reading, meaning, english, explanation, ex
 3. Accuracy: cross-check meanings, readings, tones with more than one source; if unverifiable, leave it out and list it for her.
 4. Every vocab card gets a memory picture: a row in `data/image_specs.csv` (2–4 emoji depicting the meaning/example + a ≤10-character Chinese caption), then `python3 scripts/make_images.py --missing`.
 5. Fill the quiz fields; run the validator.
+
+Which Chinese deck: four-character 成语 → zh-chengyu; longer sayings, 歇后语, poem lines (and a saying she also looked up in its short form) → zh-phrase; work/tech terms → zh-work; internet/colloquial/dialect words → zh-slang; music → zh-music; everything else → zh-other. Single characters are not added unless she asks.
 
 Anki import: `python3 scripts/anki_to_csv.py export.txt [--dry-run]` appends to `data/cards/<code>.csv` and derives `answer`/`gloss` — review them, add image specs, validate.
 

@@ -2,6 +2,7 @@ code,deck,kind,language,tts_lang,reading_type,color,tags,description,source_titl
 zh-work,Chinese Words for Work,language,zh,zh-CN,pinyin,#2f6fde,language::chinese work,工作中用到的中文词,,,
 zh-slang,Chinese Slang,language,zh,zh-CN,pinyin,#e0573d,language::chinese slang,网络用语、口语、俚语,,,
 zh-phrase,Chinese Phrases 俗语,language,zh,zh-CN,pinyin,#b5482b,language::chinese idiom,成语、俗语、歇后语、诗句（需要逐字解释）,,,
+zh-chengyu,Chinese Idioms 成语,language,zh,zh-CN,pinyin,#9b2c5a,language::chinese idiom,四字成语：释义、出处和逐字解释,,,
 zh-other,Chinese Other Words,language,zh,zh-CN,pinyin,#3d8f5f,language::chinese,其他中文词,,,
 zh-music,Chinese Music Terms,language,zh,zh-CN,pinyin,#8e44ad,language::chinese music,音乐相关的中文词：乐理、练琴、排练与演出、作曲家和曲目,,,
 en-word,English Words,language,en,en-US,ipa,#6b4fd8,language::english,英文单词,,,
