@@ -1,0 +1,612 @@
+id,deck,front,answer,reading,pronunciation,meaning,english,gloss,chinese,explanation,my_example,example,breakdown,my_note,tags,distractors,source,image
+zh-phrase-0001,Chinese Phrases 俗语,劣币驱逐良币,劣币驱逐良币,liè bì qūzhú liáng bì,,经济学“格雷欣法则”：成色差的货币把成色好的货币挤出流通。引申为坏的东西淘汰好的东西。,bad money drives out good (Gresham's law),bad money drives out good (Gresham's law),,"An economic principle (Gresham's law): when bad, debased coins circulate alongside good ones, people hoard the good coins and spend the bad, so bad money pushes good money out of circulation. Used figuratively when low-quality things or people crowd out high-quality ones.",,平台只看流量不看质量，结果劣币驱逐良币，认真做内容的人反而活不下去。,"劣 liè：坏的、差的 — inferior
+币 bì：钱币 — coin
+驱逐 qūzhú：赶走 — to drive out
+良 liáng：好的 — good
+币 bì：钱币 — coin
+直译：Inferior coins drive out good coins.",,learning-notes topic::economics topic::proverb,,,images/zh-phrase-0001.svg
+zh-phrase-0002,Chinese Phrases 俗语,慧眼识珠,慧眼识珠,huì yǎn shí zhū,,有眼光，能识别出人才或好东西。,to have a discerning eye; to spot hidden talent,to have a discerning eye; to spot hidden talent,,"To have a sharp, discerning eye that can recognise hidden talent or something valuable that others overlook.",,多亏老板慧眼识珠，当年把没有经验的他招了进来。,"慧 huì：聪明、有智慧 — wise
+眼 yǎn：眼睛、眼光 — eye
+识 shí：认出、辨别 — to recognise
+珠 zhū：珍珠，喻宝物/人才 — pearl (treasure, talent)
+直译：A wise eye recognises the pearl.",,learning-notes topic::chengyu topic::talent,,,images/zh-phrase-0002.svg
+zh-phrase-0003,Chinese Phrases 俗语,本是同根生，相煎何太急,本是同根生，相煎何太急,"běn shì tóng gēn shēng, xiāng jiān hé tài jí",,出自曹植《七步诗》“煮豆燃豆萁，豆在釜中泣”。比喻兄弟、同伴之间互相残害。,"we spring from the same root, why torment each other so?",we spring from the same root,,"From Cao Zhi's 'Seven-Step Poem': beans are boiled over a fire of their own stalks. Spoken to his brother the emperor, who threatened him; it laments family members or allies harming each other.",,两个部门为了预算互相拆台，真是本是同根生，相煎何太急。,"（前两句）煮 煮 — to boil；豆 豆子 — beans；燃 烧 — to burn；豆萁 qí 豆秆 — bean stalks；豆在釜中泣：釜 fǔ 锅 — pot，泣 qì 哭 — to weep
+本 běn：本来 — originally
+是 shì：是 — are
+同 tóng：同一个 — the same
+根 gēn：根 — root
+生 shēng：生长出来 — to grow from
+相 xiāng：（对我）— each other / me
+煎 jiān：煎熬、逼迫 — to torment (lit. to fry)
+何 hé：为什么 — why
+太 tài：太 — so
+急 jí：急迫、狠 — hasty, harsh
+直译：We grew from the same root — why torment me so urgently?",,learning-notes topic::family topic::poetry,,,images/zh-phrase-0003.svg
+zh-phrase-0004,Chinese Phrases 俗语,一头雾水,一头雾水,yī tóu wù shuǐ,,摸不着头脑，完全糊涂。,completely confused; clueless,completely confused; clueless,,"Completely confused, unable to make sense of something — as if your head were wrapped in fog.",对留学事项一头雾水。,他没头没尾说了一大堆，听得我一头雾水。,"一 yī：满、整个 — a whole
+头 tóu：头 — head
+雾 wù：雾 — fog
+水 shuǐ：水汽 — water / mist
+直译：A head full of fog and water.",,learning-notes topic::emotions topic::idiom,,,images/zh-phrase-0004.svg
+zh-phrase-0005,Chinese Phrases 俗语,捡了芝麻，丢了西瓜,捡了芝麻，丢了西瓜,"jiǎn le zhīma, diū le xīguā",,贪图小利而失去大利。,"penny wise, pound foolish","penny wise, pound foolish",,"To grab a tiny gain while losing something far bigger; penny-wise, pound-foolish.",,为了省几百块不买保险，结果出事赔了几万，真是捡了芝麻丢了西瓜。,"捡 jiǎn：捡起 — to pick up
+了 le：完成 — (done)
+芝麻 zhīma：芝麻，极小的东西 — sesame seed
+丢 diū：丢掉 — to lose / drop
+西瓜 xīguā：西瓜，大的东西 — watermelon
+直译：Picked up a sesame seed, dropped the watermelon.",,learning-notes topic::money topic::proverb,,,images/zh-phrase-0005.svg
+zh-phrase-0006,Chinese Phrases 俗语,任重道远,任重道远,rèn zhòng dào yuǎn,,担子重、路途远，比喻责任重大且需要长期努力。出自《论语·泰伯》“士不可以不弘毅，任重而道远”。,a heavy burden and a long road ahead,a heavy burden and a long road ahead,,The burden is heavy and the road is long: a great responsibility that will take sustained effort over a long time. From the Analects.,,系统迁移才完成第一阶段，后面任重道远。,"任 rèn：担子、责任 — burden
+重 zhòng：重 — heavy
+道 dào：路 — road
+远 yuǎn：远 — long, far
+直译：The load is heavy and the road is long.",,learning-notes topic::chengyu topic::classics topic::responsibility,,,images/zh-phrase-0006.svg
+zh-phrase-0007,Chinese Phrases 俗语,身负重任,身负重任,shēn fù zhòng rèn,,肩上承担着重大的责任。,to shoulder a heavy responsibility,to shoulder a heavy responsibility,,To carry an important responsibility on one's shoulders.,,他身负重任，带队负责整个合规平台的重构。,"身 shēn：身上 — on oneself
+负 fù：背着、承担 — to carry
+重 zhòng：重大的 — heavy, important
+任 rèn：任务、责任 — task, duty
+直译：Carrying a heavy duty on one's body.",,learning-notes topic::chengyu topic::responsibility,,,images/zh-phrase-0007.svg
+zh-phrase-0008,Chinese Phrases 俗语,形容皮肤好的成语,形容皮肤好的成语,肤如凝脂、冰肌玉骨、吹弹可破、白里透红、细皮嫩肉,,肤如凝脂出自《诗经·硕人》，形容皮肤像凝固的油脂一样白嫩光滑；吹弹可破形容皮肤娇嫩得吹一下、弹一下都会破。,"flawless, smooth, porcelain skin","flawless, smooth, porcelain skin",,"Idioms praising beautiful skin: 肤如凝脂 skin like congealed fat (smooth and white, from the Book of Songs); 冰肌玉骨 icy skin, jade bones; 吹弹可破 so delicate a puff or flick would break it; 白里透红 fair with a rosy glow; 细皮嫩肉 fine, tender skin.",,她五十岁了还肤如凝脂，看不出年纪。,"肤如凝脂：肤 皮肤 — skin；如 像 — like；凝 凝固 — congealed；脂 油脂 — fat
+冰肌玉骨：冰 — ice；肌 肌肤 — skin；玉 — jade；骨 — bone
+吹弹可破：吹 — blow；弹 tán 用手指弹 — flick；可 — can；破 — break
+白里透红：白 — white；里 — within；透 — show through；红 — red",,learning-notes topic::appearance topic::chengyu,,,images/zh-phrase-0008.svg
+zh-phrase-0009,Chinese Phrases 俗语,天花乱坠,天花乱坠,tiān huā luàn zhuì,,原是佛教传说，讲经感动天神，天上落下花朵；现比喻说话夸张动听，但不切实际。,to make extravagant claims; to talk something up,to make extravagant claims; to talk something up,,"Originally a Buddhist legend: a monk preached so movingly that heavenly flowers rained down. Now it means to talk something up in extravagant, glowing terms that aren't realistic.",说得天花乱坠。,销售把产品吹得天花乱坠，实际一用全是 bug。,"天 tiān：天上 — heaven
+花 huā：花 — flowers
+乱 luàn：纷纷、杂乱地 — in profusion
+坠 zhuì：落下 — to fall
+直译：Heavenly flowers fall in profusion.",,learning-notes topic::chengyu topic::communication,,,images/zh-phrase-0009.svg
+zh-phrase-0010,Chinese Phrases 俗语,家家乞巧望秋月，穿尽红丝几万条,家家乞巧望秋月，穿尽红丝几万条,"jiājiā qǐqiǎo wàng qiūyuè, chuān jìn hóngsī jǐ wàn tiáo",,出自唐代林杰《乞巧》。描写七夕夜家家户户的女子对月穿针、向织女乞求灵巧的风俗。,"every household begs for skill under the autumn moon, threading tens of thousands of red strands (Qixi custom)",every household begs for skill under the autumn moon,,"From the Tang poem 'Qiqiao' by Lin Jie: on Qixi night every household gazes at the autumn moon praying to the Weaver Girl for skill, and women thread countless red strands through needles.",,七夕又叫乞巧节，“家家乞巧望秋月”写的就是这个风俗。,"家家：每家每户 — every household
+乞 qǐ：乞求 — to beg
+巧 qiǎo：灵巧（针线手艺）— skill, dexterity
+望 wàng：仰望 — to gaze at
+秋月：秋天的月亮 — autumn moon
+穿 chuān：穿针引线 — to thread
+尽 jìn：用完 — to use up
+红丝：红色丝线 — red silk thread
+几万条：几万根 — tens of thousands of strands
+直译：Every family begs for skill gazing at the autumn moon, threading tens of thousands of red strands.",,learning-notes topic::festival topic::poetry,,,images/zh-phrase-0010.svg
+zh-phrase-0011,Chinese Phrases 俗语,怀旧空吟闻笛赋，到乡翻似烂柯人,怀旧空吟闻笛赋，到乡翻似烂柯人,"huái jiù kōng yín wén dí fù, dào xiāng fān sì làn kē rén",,出自刘禹锡《酬乐天扬州初逢席上见赠》。闻笛赋指向秀怀念亡友的《思旧赋》；烂柯人指王质看仙人下棋，斧柄烂了，回家已过百年。感慨久别归来、物是人非。,mourning old friends in vain; returning home like a man who lost a century,mourning old friends in vain,,"Liu Yuxi, back after 23 years of exile, says: missing my old friends I can only recite mourning poems in vain; returning home I feel like the woodcutter who came back to find a century had passed and everything had changed.",,十年后回到老家，街坊都不认识了，真有“到乡翻似烂柯人”之感。,"怀 huái：怀念 — to miss
+旧 jiù：旧友（已去世的老朋友）— old friends
+空 kōng：徒然、白白地 — in vain
+吟 yín：吟诵 — to chant, recite
+闻笛赋：指向秀《思旧赋》，他路过亡友嵇康旧居，听到笛声而作 — 'Rhapsody on Hearing the Flute', a poem mourning dead friends
+到 dào：回到 — to arrive
+乡 xiāng：家乡 — hometown
+翻 fān：反而、却 — instead, on the contrary（这里不是“翻过来”）
+似 sì：像 — to resemble
+烂 làn：腐烂 — to rot（这里不是“破烂”）
+柯 kē：斧头柄 — axe handle
+人 rén：人 — person
+烂柯人典故：晋人王质上山砍柴，看仙童下棋，一局结束时斧柄已经烂了；回到村里，同时代的人都已死去。
+直译：Missing old friends, I recite the flute rhapsody in vain; back home, I'm instead like the man whose axe handle rotted.",,learning-notes topic::nostalgia topic::poetry,,,images/zh-phrase-0011.svg
+zh-phrase-0012,Chinese Phrases 俗语,下马饮君酒，问君何所之,下马饮君酒，问君何所之,"xià mǎ yǐn jūn jiǔ, wèn jūn hé suǒ zhī",,出自王维《送别》，后句“君言不得意，归卧南山陲。但去莫复问，白云无尽时。”写送友人归隐，劝他放下失意。,"dismount and drink my wine — where are you heading, my friend?",dismount and drink my wine,,"From Wang Wei's 'Farewell': 'Dismount and drink my wine — where are you going?' The friend answers that he has failed in the world and will retreat to the southern mountains; Wang tells him to go and ask no more, for the white clouds are endless.",,同事辞职回乡，我想起王维那句“下马饮君酒，问君何所之”。,"下 xià：下来 — to get off
+马 mǎ：马 — horse
+饮 yǐn：喝 — to drink
+君 jūn：您、你（敬称）— you (polite)
+酒 jiǔ：酒 — wine（“饮君酒”= 请你喝酒）
+问 wèn：问 — to ask
+君 jūn：你 — you
+何 hé：什么地方 — where / what
+所 suǒ：……的地方 — place that
+之 zhī：去、往 — to go（古义，不是“的”）
+直译：Dismount and drink my wine; I ask you, where are you going?",,learning-notes topic::friendship topic::poetry,,,images/zh-phrase-0012.svg
+zh-phrase-0013,Chinese Phrases 俗语,一命二运三风水，四积阴德五读书,一命二运三风水，四积阴德五读书,"yī mìng èr yùn sān fēngshuǐ, sì jī yīndé wǔ dúshū",,民间俗语，排列影响人生际遇的五个因素：命、运、风水、积德、读书。常被引申为前几项不可控，读书却是自己能掌握的。,"fate, luck, feng shui, good deeds, then education — in that order","fate, luck, feng shui, good deeds, then education",,"A folk saying ranking the factors of a person's fortune: first fate, second luck, third feng shui, fourth accumulated virtue, fifth education. Often read as: the first four are out of your control, but study is up to you.",,奶奶常说一命二运三风水，但我觉得能靠自己的只有最后那个“五读书”。,"命 mìng：先天命运 — destiny
+运 yùn：时运、运气 — luck, timing
+风水 fēngshuǐ：住所、坟地的风水 — feng shui
+积 jī：积累 — to accumulate
+阴德 yīndé：暗中做的善事 — hidden good deeds, karma
+读书 dúshū：读书学习 — studying
+直译：One fate, two luck, three feng shui, four hidden virtue, five study.",,learning-notes topic::fate topic::proverb,,,images/zh-phrase-0013.svg
+zh-phrase-0014,Chinese Phrases 俗语,死猪不怕开水烫,死猪不怕开水烫,sǐ zhū bù pà kāishuǐ tàng,,比喻已经到了无可挽回的地步，干脆不在乎；也形容人耍无赖，怎么说都没用。,a dead pig doesn't fear boiling water — nothing left to lose; shameless,a dead pig doesn't fear boiling water,,"A dead pig isn't afraid of scalding water: someone who has nothing more to lose stops caring, or a shameless person whom no criticism can touch.",,欠了一屁股债还天天打游戏，他已经是死猪不怕开水烫了。,"死 sǐ：死了的 — dead
+猪 zhū：猪 — pig
+不 bù：不 — not
+怕 pà：怕 — to fear
+开水 kāishuǐ：沸水（粤语说“滚水”）— boiling water
+烫 tàng：烫 — to scald
+直译：A dead pig doesn't fear being scalded by boiling water.",,learning-notes topic::attitude topic::proverb,,,images/zh-phrase-0014.svg
+zh-phrase-0015,Chinese Phrases 俗语,黄鼠狼给鸡拜年,黄鼠狼给鸡拜年,huángshǔláng gěi jī bàinián —— méi ān hǎo xīn,,歇后语，后半句是“没安好心”。比喻表面友好，实际另有坏心。,a weasel paying New Year respects to a chicken — up to no good,a weasel paying New Year respects to a chicken,,A two-part allegorical saying (xiehouyu): 'a weasel paying New Year's respects to a chicken' — the unspoken punchline is 'up to no good'. Used for someone whose friendly gesture hides bad intentions.,,竞争对手突然请我们吃饭，怕是黄鼠狼给鸡拜年。,"黄鼠狼 huángshǔláng：黄鼬 — weasel
+给 gěi：向 — to
+鸡 jī：鸡 — chicken
+拜年 bàinián：新年拜访问候 — to pay New Year's respects
+后半句：没安好心 — harbours no good intentions
+直译：The weasel pays the chicken a New Year visit.",,learning-notes topic::trust topic::xiehouyu,,,images/zh-phrase-0015.svg
+zh-phrase-0016,Chinese Phrases 俗语,书到用时方恨少,书到用时方恨少,shū dào yòng shí fāng hèn shǎo,,到需要用知识时，才后悔书读得太少。常接“事非经过不知难”。,only when you need knowledge do you regret not reading more,only when you need knowledge do you regret not reading more,,Only when you actually need knowledge do you regret having read too little.,,面试被问到分布式一致性，书到用时方恨少啊。,"书 shū：书本知识 — books
+到 dào：到了 — when it comes to
+用 yòng：使用 — use
+时 shí：时候 — time
+方 fāng：才 — only then（古义）
+恨 hèn：遗憾、后悔 — to regret（不是“仇恨”）
+少 shǎo：少 — too few
+直译：When the time comes to use books, only then do you regret they were too few.",,learning-notes topic::learning topic::proverb,,,images/zh-phrase-0016.svg
+zh-phrase-0017,Chinese Phrases 俗语,高山流水,高山流水,gāo shān liú shuǐ,,出自《列子·汤问》伯牙鼓琴、钟子期听懂的故事。比喻知音难遇，或乐曲高妙。,lofty mountains and flowing water — a kindred spirit / soulmate in art,lofty mountains and flowing water,,"From the story of Boya, a zither master, and Zhong Ziqi, the only listener who understood his music: when Boya played of mountains, Ziqi heard mountains; of rivers, he heard rivers. Means a true kindred spirit, or exquisite music.",,他们俩一个写词一个作曲，真是高山流水遇知音。,"高 gāo：高 — lofty
+山 shān：山 — mountain
+流 liú：流动的 — flowing
+水 shuǐ：水 — water
+直译：Lofty mountains, flowing water.",,learning-notes topic::chengyu topic::friendship,,,images/zh-phrase-0017.svg
+zh-phrase-0018,Chinese Phrases 俗语,天涯何处觅知音,天涯何处觅知音,tiānyá hé chù mì zhīyīn,,走遍天涯，到哪里去找真正懂自己的人？感叹知音难寻。,where in the world can I find someone who truly understands me?,where in the world can I find someone who truly understands me?,,Where in the whole wide world can I find someone who truly understands me? A lament that a kindred spirit is hard to find.,,说了半天没人懂我的冷笑话，天涯何处觅知音。,"天涯 tiānyá：天边，极远的地方 — the ends of the earth
+何 hé：什么 — what
+处 chù：地方 — place
+觅 mì：寻找 — to seek
+知音 zhīyīn：懂得我音乐（心意）的人 — one who understands my music, soulmate
+直译：Where at the ends of the earth can I seek one who knows my tune?",,learning-notes topic::friendship topic::proverb,,,images/zh-phrase-0018.svg
+zh-phrase-0019,Chinese Phrases 俗语,善战者无赫赫之功，善医者无煌煌之名，善弈者通盘无妙手,善战者无赫赫之功，善医者无煌煌之名，善弈者通盘无妙手,shàn zhàn zhě wú hèhè zhī gōng…,,真正的高手防患于未然，不靠惊险操作出名。思想源自《孙子兵法》“善战者之胜也，无智名，无勇功”，以及扁鹊三兄弟“治未病”的故事。,"the best general wins no glory, the best doctor gains no fame, the best player makes no brilliant moves",the best general wins no glory,,"The best general wins without spectacular glory, the best doctor cures before illness shows and earns no great fame, the best go player makes no dazzling moves — true mastery prevents crises, so it looks unremarkable.",,好的 SRE 就像善医者无煌煌之名——系统从不出事，所以没人注意到他。,"善 shàn：擅长 — good at
+战 zhàn：打仗 — fighting
+者 zhě：……的人 — one who
+无 wú：没有 — has no
+赫赫 hèhè：显赫、盛大 — illustrious
+之 zhī：的 — of
+功 gōng：功劳 — merit, achievement
+医 yī：医治 — healing
+煌煌 huánghuáng：光辉显耀 — brilliant
+名 míng：名声 — fame
+弈 yì：下棋 — playing chess / go
+通盘 tōngpán：整盘棋 — the whole game
+妙手 miàoshǒu：精妙的一步棋 — brilliant move
+直译：One good at war has no illustrious merit; one good at medicine has no brilliant fame; one good at go has no brilliant move in the whole game.",,learning-notes topic::classics topic::strategy topic::wisdom,,,images/zh-phrase-0019.svg
+zh-phrase-0020,Chinese Phrases 俗语,天赋不够，努力来凑,天赋不够，努力来凑,"tiānfù bú gòu, nǔlì lái còu",,天分不足，就用加倍的努力来弥补。,"what you lack in talent, make up for with effort","what you lack in talent, make up for with effort",,"If you don't have enough natural talent, make up the difference with hard work.",,我不是算法天才，天赋不够努力来凑，每天刷两道 LeetCode。,"天赋 tiānfù：天生的才能 — natural talent
+不够 búgòu：不足 — not enough
+努力 nǔlì：努力 — effort
+来 lái：来 — to come (to do)
+凑 còu：凑足、补齐 — to make up (the amount)
+直译：Talent not enough — effort comes to make it up.",,learning-notes topic::learning topic::proverb,,,images/zh-phrase-0020.svg
+zh-phrase-0021,Chinese Phrases 俗语,苟富贵，无相忘,苟富贵，无相忘,"gǒu fùguì, wú xiāng wàng",,出自《史记·陈涉世家》，陈胜年轻时对同伴说的话：如果将来富贵了，不要彼此忘记。（常被写作“勿相忘”）,"if one of us gets rich, let's not forget each other","if one of us gets rich, let's not forget each other",,"Chen Sheng, a hired farmhand who later led the first peasant uprising against the Qin, told his fellow labourers: 'If one of us becomes rich and noble, let's not forget each other.' Now a jokey pact between friends.",,你要是拿到大厂 offer，苟富贵，勿相忘啊！,"苟 gǒu：如果、假如 — if（古义，不是“苟且”）
+富 fù：富有 — rich
+贵 guì：显贵 — noble, high-ranking
+无 wú：不要（同“毋”）— do not
+相 xiāng：互相 — each other
+忘 wàng：忘记 — to forget
+直译：If rich and noble, do not forget each other.",,learning-notes topic::classics topic::friendship,,,images/zh-phrase-0021.svg
+zh-phrase-0022,Chinese Phrases 俗语,酒香不怕巷子深,酒香不怕巷子深,jiǔ xiāng bú pà xiàngzi shēn,,酒好，哪怕在深巷里也有人来买。比喻东西好自然有人知道。现在也常反说“酒香也怕巷子深”，强调营销的重要。,good wine needs no bush,good wine needs no bush,,Good wine is found even down a deep alley: quality speaks for itself and will attract customers without advertising. Today often reversed as 酒香也怕巷子深 — even good wine needs marketing.,,以前讲酒香不怕巷子深，现在再好的产品不做推广也没人知道。,"酒 jiǔ：酒 — wine
+香 xiāng：香 — fragrant
+不 bù：不 — not
+怕 pà：怕 — afraid
+巷子 xiàngzi：小胡同 — alley
+深 shēn：深 — deep
+直译：If the wine is fragrant, it doesn't fear a deep alley.",,learning-notes topic::business topic::proverb,,,images/zh-phrase-0022.svg
+zh-phrase-0023,Chinese Phrases 俗语,警钟长鸣,警钟长鸣,jǐngzhōng cháng míng,,警钟一直敲响，比喻时刻保持警惕。,a constant warning; stay vigilant,a constant warning; stay vigilant,,The alarm bell keeps ringing: a lesson that should keep everyone constantly alert so the same disaster doesn't happen again.,,这次数据泄露事件要警钟长鸣，权限管理再也不能马虎。,"警 jǐng：警告 — warning
+钟 zhōng：钟 — bell
+长 cháng：长久 — long, constantly
+鸣 míng：响 — to ring
+直译：The warning bell rings forever.",,learning-notes topic::idiom topic::safety,,,images/zh-phrase-0023.svg
+zh-phrase-0024,Chinese Phrases 俗语,山高水长,山高水长,shān gāo shuǐ cháng,,出自范仲淹《严先生祠堂记》“先生之风，山高水长”。比喻人品德高尚、影响深远；也比喻情谊深厚长久。,"as high as mountains, as long as rivers — enduring virtue / friendship","as high as mountains, as long as rivers",,"As high as the mountains and as long as the rivers: describes a person's noble character and enduring influence, or a deep, lasting friendship.",,恩师的教诲山高水长，我一辈子都记得。,"山 shān：山 — mountain
+高 gāo：高 — high
+水 shuǐ：江水 — river
+长 cháng：长 — long
+直译：Mountains high, rivers long.",,learning-notes topic::character topic::chengyu,,,images/zh-phrase-0024.svg
+zh-phrase-0025,Chinese Phrases 俗语,死马当活马医,死马当活马医,sǐ mǎ dàng huó mǎ yī,,明知没有希望，仍然尽最后的努力试一试。,to try anyway even though it's hopeless; it's worth a shot,to try anyway even though it's hopeless,,Treat a dead horse as if it were alive and still try to cure it: make a last-ditch attempt even when the situation looks hopeless.,,线上实在查不出原因，死马当活马医，先重启试试。,"死马 sǐ mǎ：死了的马 — dead horse
+当 dàng：当作 — to treat as
+活马 huó mǎ：活着的马 — living horse
+医 yī：医治 — to treat (medically)
+直译：Treat a dead horse as a living horse.",,learning-notes topic::problem-solving topic::proverb,,,images/zh-phrase-0025.svg
+zh-phrase-0026,Chinese Phrases 俗语,欲速则不达,欲速则不达,yù sù zé bù dá,,出自《论语·子路》。过于求快，反而达不到目的。,"more haste, less speed","more haste, less speed",,"From the Analects: if you rush too much, you won't reach your goal. More haste, less speed.",,别跳过测试直接上线，欲速则不达。,"欲 yù：想要 — to want
+速 sù：快 — speed
+则 zé：就 — then
+不 bù：不 — not
+达 dá：到达 — to arrive, achieve
+直译：Wanting speed, then you don't arrive.",,learning-notes topic::classics topic::wisdom,,,images/zh-phrase-0026.svg
+zh-phrase-0027,Chinese Phrases 俗语,道不同，不相为谋,道不同，不相为谋,"dào bù tóng, bù xiāng wéi móu",,出自《论语·卫灵公》。志向、理念不同的人，无法一起共事。,people with different principles can't work together,people with different principles can't work together,,From the Analects: people who follow different paths or principles cannot make plans together.,,他只想赚快钱，我想做长期产品，道不同不相为谋。,"道 dào：道路、主张 — way, principles
+不同 bùtóng：不一样 — different
+不 bù：不 — not
+相 xiāng：互相 — together
+为 wéi：做 — to do
+谋 móu：谋划 — to plan
+直译：Ways not the same, don't plan together.",,learning-notes topic::classics topic::relationships,,,images/zh-phrase-0027.svg
+zh-phrase-0028,Chinese Phrases 俗语,前无古人，后无来者,前无古人，后无来者,"qián wú gǔrén, hòu wú láizhě",,源自陈子昂《登幽州台歌》“前不见古人，后不见来者”。现形容空前绝后、独一无二。,unprecedented and unrepeatable,unprecedented and unrepeatable,,No one before has done it and no one after will: unprecedented and unmatched. Adapted from Chen Zi'ang's poem on climbing the Youzhou Terrace.,,他一年连升三级的速度，在公司真是前无古人后无来者。,"前 qián：以前 — before
+无 wú：没有 — there is no
+古人 gǔrén：古代的人 — ancients
+后 hòu：以后 — after
+来者 láizhě：后来的人 — those to come
+直译：Before, no ancients; after, no one to come.",,learning-notes topic::chengyu topic::poetry,,,images/zh-phrase-0028.svg
+zh-phrase-0029,Chinese Phrases 俗语,醍醐灌顶,醍醐灌顶,tíhú guàn dǐng,,佛教用语，醍醐是从牛奶中提炼的精华。比喻听了高明的意见后，受到很大启发、豁然开朗。,a sudden enlightenment; an eye-opener,a sudden enlightenment; an eye-opener,,Buddhist image: pouring the finest essence of milk onto the head. Describes a sudden enlightenment — a remark that suddenly makes everything clear.,,前辈一句“先定义问题再写代码”，让我醍醐灌顶。,"醍醐 tíhú：从牛奶中提炼的精华（酥油）— clarified butter, the essence of milk
+灌 guàn：浇、灌 — to pour
+顶 dǐng：头顶 — top of the head
+直译：Pouring clarified butter over the crown of the head.",,learning-notes topic::buddhism topic::chengyu topic::learning,,,images/zh-phrase-0029.svg
+zh-phrase-0030,Chinese Phrases 俗语,道高一尺，魔高一丈,道高一尺，魔高一丈,"dào gāo yì chǐ, mó gāo yí zhàng",,原为佛家告诫修行者，修行越高，遇到的外魔干扰越大；现多比喻一方进步，对立一方进步更快（如攻防对抗）。,"as virtue rises one foot, vice rises ten; the cat-and-mouse game escalates","as virtue rises one foot, vice rises ten",,"Originally Buddhist: as a practitioner's virtue grows one foot, the demons tempting him grow ten. Now used for an escalating contest where every defence gets met by a smarter attack.",,风控规则刚上线，黑产就找到新漏洞，真是道高一尺魔高一丈。,"道 dào：正道、修行 — the Way, virtue
+高 gāo：高 — rises
+一尺 yì chǐ：一尺（约 33 厘米）— one foot
+魔 mó：魔障、邪恶 — demon, evil
+一丈 yí zhàng：一丈 = 十尺 — ten feet
+直译：The Way rises one foot; the demon rises ten.",,learning-notes topic::proverb topic::security,,,images/zh-phrase-0030.svg
+zh-phrase-0031,Chinese Phrases 俗语,天生我材必有用,天生我材必有用,tiān shēng wǒ cái bì yǒu yòng,,出自李白《将进酒》，后句“千金散尽还复来”。上天给了我才能，必然有用武之地。,heaven gave me talent for a reason,heaven gave me talent for a reason,,From Li Bai's 'Bring in the Wine': Heaven made my talent and it will surely be of use — a declaration of self-confidence despite setbacks.,,这次面试没过也别灰心，天生我材必有用。,"天 tiān：上天 — heaven
+生 shēng：生出、造就 — to create
+我 wǒ：我 — my
+材 cái：才能（同“才”）— talent
+必 bì：必定 — surely
+有 yǒu：有 — to have
+用 yòng：用处 — use
+直译：Heaven made my talent; it must have a use.",,learning-notes topic::confidence topic::poetry,,,images/zh-phrase-0031.svg
+zh-phrase-0032,Chinese Phrases 俗语,王顾左右而言他,王顾左右而言他,wáng gù zuǒyòu ér yán tā,,出自《孟子·梁惠王下》，齐王被孟子问得答不上来，就看着左右侍从谈别的事。比喻回避问题，故意扯开话题。,to dodge the question by changing the subject,to dodge the question by changing the subject,,"From Mencius: when Mencius pressed King Xuan of Qi with an awkward question, the king looked left and right and talked about something else. To dodge a question by changing the subject.",,我一问加薪的事，老板就王顾左右而言他。,"王 wáng：齐宣王 — the king
+顾 gù：回头看 — to look at
+左右 zuǒyòu：身边的人 — attendants on either side
+而 ér：然后 — and
+言 yán：说 — to speak
+他 tā：别的事 — other things（古义，不是“他人”）
+直译：The king looked to his attendants and spoke of other things.",,learning-notes topic::classics topic::communication,,,images/zh-phrase-0032.svg
+zh-phrase-0033,Chinese Phrases 俗语,毛遂自荐,毛遂自荐,Máo Suì zì jiàn,,出自《史记·平原君列传》，毛遂主动推荐自己随平原君出使楚国。比喻主动推荐自己担当任务。,to volunteer oneself; to put oneself forward,to volunteer oneself; to put oneself forward,,"Mao Sui, an obscure retainer, volunteered himself to accompany his lord Pingyuan on a mission to Chu and won the negotiation. To recommend oneself or volunteer for a task.",,这个新项目没人愿意接，我就毛遂自荐了。,"毛遂 Máo Suì：人名 — Mao Sui (person)
+自 zì：自己 — oneself
+荐 jiàn：推荐 — to recommend
+直译：Mao Sui recommends himself.",,learning-notes topic::career topic::chengyu,,,images/zh-phrase-0033.svg
+zh-phrase-0034,Chinese Phrases 俗语,舍不得孩子套不着狼,舍不得孩子套不着狼,shěbude háizi tào bù zháo láng,,要达到目的，就得舍得付出代价。（一说原为“舍不得鞋子套不着狼”，方言“孩”与“鞋”音近。）,"nothing ventured, nothing gained","nothing ventured, nothing gained",,"If you're not willing to risk your child, you won't snare the wolf: to achieve something you must be willing to pay a price. (One theory says 孩子 was originally dialect for 鞋子 'shoes' — you must be willing to wear out your shoes chasing the wolf.)",,想挖到顶尖人才就得开高薪，舍不得孩子套不着狼。,"舍不得 shěbude：不愿意放弃 — unwilling to give up
+孩子 háizi：孩子（一说“鞋子”）— child (or shoes)
+套 tào：用绳圈套住 — to snare
+不着 bù zháo：没能做到 — fail to
+狼 láng：狼 — wolf
+直译：Unwilling to give up the child, you can't snare the wolf.",,learning-notes topic::proverb topic::strategy,,,images/zh-phrase-0034.svg
+zh-phrase-0035,Chinese Phrases 俗语,各打五十大板,各打五十大板,gè dǎ wǔshí dà bǎn,,不分是非，对争执的双方同样处罚或批评。,to punish both sides equally regardless of who's right,to punish both sides equally regardless of who's right,,Give each side fifty strokes of the big board: punish or blame both parties equally without judging who was actually right.,,经理不问谁对谁错，直接各打五十大板。,"各 gè：各自、每一方 — each
+打 dǎ：打 — to beat
+五十 wǔshí：五十下 — fifty (strokes)
+大板 dàbǎn：古代刑罚用的大板子 — big wooden board (for flogging)
+直译：Each gets fifty strokes of the big board.",,learning-notes topic::idiom topic::workplace,,,images/zh-phrase-0035.svg
+zh-phrase-0036,Chinese Phrases 俗语,用脚投票,用脚投票,yòng jiǎo tóupiào,,通过离开、不购买、不参与来表达不满或选择。,to vote with one's feet,to vote with one's feet,,"To vote with your feet: express dissatisfaction by leaving or not participating, rather than by speaking up.",,公司福利一降再降，员工纷纷用脚投票。,"用 yòng：用 — to use
+脚 jiǎo：脚 — feet
+投票 tóupiào：投票 — to vote
+直译：Vote with feet.",,learning-notes topic::economics topic::idiom,,,images/zh-phrase-0036.svg
+zh-phrase-0037,Chinese Phrases 俗语,天地不仁，以万物为刍狗,天地不仁，以万物为刍狗,"tiāndì bù rén, yǐ wànwù wéi chúgǒu",,出自《道德经》第五章。刍狗是草扎的祭祀用狗，用完即弃。意思是天地没有偏爱，任万物自然生灭（常被误读成“天地残忍”）。后句“圣人不仁，以百姓为刍狗”。,heaven and earth are impartial; they treat all things like straw dogs,heaven and earth are impartial,,"From the Daodejing, ch. 5: Heaven and Earth are not 'benevolent'; they treat all things like straw dogs used in sacrifice and discarded. Meaning nature is impartial and plays no favourites — not that it is cruel.",,天灾面前不分好人坏人，正如天地不仁，以万物为刍狗。,"天地 tiāndì：天地、自然 — heaven and earth
+不 bù：不 — not
+仁 rén：仁爱、偏爱 — benevolent, partial
+以 yǐ：把 — to take
+万物 wànwù：所有事物 — the myriad things
+为 wéi：当作 — as
+刍 chú：喂牲口的草 — straw
+狗 gǒu：狗 — dog（刍狗 = 草扎的祭祀用狗）
+直译：Heaven and earth are not benevolent; they take the myriad things as straw dogs.",,learning-notes topic::classics topic::philosophy topic::taoism,,,images/zh-phrase-0037.svg
+zh-phrase-0038,Chinese Phrases 俗语,揭不开锅,揭不开锅,jiē bù kāi guō,,穷得没米下锅，形容生活极其困难。,so poor there's nothing to cook,so poor there's nothing to cook,,"Can't lift the lid of the pot (because there's nothing inside to cook): extremely poor, unable to put food on the table.",,那几年家里穷得揭不开锅，全靠亲戚接济。,"揭 jiē：掀开 — to lift
+不开 bù kāi：打不开 — cannot (open)
+锅 guō：锅（盖）— pot (lid)
+直译：Can't lift the pot lid.",,learning-notes topic::idiom topic::money,,,images/zh-phrase-0038.svg
+zh-phrase-0039,Chinese Phrases 俗语,杀人放火金腰带，修桥补路无尸骸,杀人放火金腰带，修桥补路无尸骸,"shārén fànghuǒ jīn yāodài, xiūqiáo bǔlù wú shīhái",,元代以来的俗语，讽刺社会不公：作恶的人飞黄腾达，行善的人不得善终。,murderers wear gold belts while road-builders die unburied — the wicked prosper,murderers wear gold belts while road-builders die unburied — the…,,"A cynical folk saying: those who kill and commit arson end up wearing golden belts (rich and powerful), while those who build bridges and repair roads (do good works) die with no one to bury them. Life isn't fair.",,骗子发大财、老实人吃亏，难怪有人感叹杀人放火金腰带。,"杀人 shārén：杀人 — to kill
+放火 fànghuǒ：纵火 — arson
+金腰带 jīn yāodài：金色腰带，喻做官发财 — golden belt (rank, wealth)
+修 xiū：修建 — to build
+桥 qiáo：桥 — bridge
+补 bǔ：修补 — to repair
+路 lù：路 — road
+无 wú：没有 — no
+尸骸 shīhái：尸骨（无人收尸）— corpse (left unburied)
+直译：Killing and arson earn golden belts; mending bridges and roads leaves no corpse (buried).",,learning-notes topic::justice topic::proverb,,,images/zh-phrase-0039.svg
+zh-phrase-0040,Chinese Phrases 俗语,凡所有相，皆是虚妄,凡所有相，皆是虚妄,"fán suǒ yǒu xiàng, jiē shì xūwàng",,出自《金刚经》，后句“若见诸相非相，即见如来”。一切表象都是虚幻不实的，看破表象才能见到本质。,all appearances are illusory; see through them and you see the truth,all appearances are illusory,,"From the Diamond Sutra: all forms and appearances are illusory. The next line: if you see that all forms are not forms, you see the Tathagata (the Buddha's true nature).",,名利地位转眼即逝，凡所有相，皆是虚妄。,"凡 fán：凡是、所有 — all
+所 suǒ：……的 — that which
+有 yǒu：存在 — exists
+相 xiàng：外在形象、表象 — form, appearance（读 xiàng 不读 xiāng）
+皆 jiē：都 — all
+是 shì：是 — are
+虚妄 xūwàng：虚假不实 — illusory
+直译：All that has form is illusory.",,learning-notes topic::buddhism topic::philosophy,,,images/zh-phrase-0040.svg
+zh-phrase-0041,Chinese Phrases 俗语,行云流水,行云流水,xíng yún liú shuǐ,,像飘动的云和流动的水，比喻文章、动作自然流畅，毫无阻滞。,smooth and effortless; flowing naturally,smooth and effortless; flowing naturally,,"Like drifting clouds and flowing water: natural, smooth and effortless (writing, movement, performance).",,他的代码写得行云流水，几乎不用改。,"行 xíng：流动、飘动 — moving
+云 yún：云 — clouds
+流 liú：流动 — flowing
+水 shuǐ：水 — water
+直译：Moving clouds, flowing water.",,learning-notes topic::chengyu topic::skill,,,images/zh-phrase-0041.svg
+zh-phrase-0042,Chinese Phrases 俗语,看人下菜碟,看人下菜碟,kàn rén xià càidié,,根据对方的身份、地位决定用什么态度对待，形容势利。,to treat people differently based on their status,to treat people differently based on their status,,To choose which dish to serve based on who the guest is: treat people differently depending on their status or usefulness; snobbish.,,那家店服务员看人下菜碟，穿得普通就爱答不理。,"看 kàn：看 — to look at
+人 rén：人（的身份）— the person
+下 xià：放、上（菜）— to put down / serve
+菜碟 càidié：盛菜的碟子 — dish of food
+直译：Look at the person, then put down the dish.",,learning-notes topic::describing-people topic::idiom,,,images/zh-phrase-0042.svg
+zh-phrase-0043,Chinese Phrases 俗语,春秋笔法,春秋笔法,chūnqiū bǐfǎ,,相传孔子修《春秋》，一字之中寓含褒贬。比喻用曲折隐晦的文字表达态度。,"subtle, veiled criticism through word choice","subtle, veiled criticism through word choice",,"Confucius was said to embed praise or blame in a single word choice when editing the 'Spring and Autumn Annals'. Means expressing judgement subtly, through wording rather than open criticism.",,这篇报道没说一句坏话，但用了春秋笔法，读者都看得出态度。,"春秋 Chūnqiū：《春秋》，孔子修订的鲁国史书 — the Spring and Autumn Annals
+笔 bǐ：笔 — brush, writing
+法 fǎ：方法 — method
+直译：The writing method of the Spring and Autumn Annals.",,learning-notes topic::chengyu topic::writing,,,images/zh-phrase-0043.svg
+zh-phrase-0044,Chinese Phrases 俗语,大道至简,大道至简,dà dào zhì jiǎn,,道家思想：最根本的道理往往最简单。,the greatest truths are the simplest,the greatest truths are the simplest,,Daoist idea: the greatest truths are the simplest.,,系统设计大道至简，能用一个服务解决就别拆成五个。,"大 dà：大、根本的 — great
+道 dào：道理、规律 — the Way, truth
+至 zhì：极其 — utmost
+简 jiǎn：简单 — simple
+直译：The great Way is utmost simplicity.",,learning-notes topic::philosophy topic::taoism,,,images/zh-phrase-0044.svg
+zh-phrase-0045,Chinese Phrases 俗语,知行合一,知行合一,zhī xíng hé yī,,明代王阳明心学的核心主张：认识和实践是统一的，真正的“知”必须落实到“行”。,unity of knowledge and action,unity of knowledge and action,,Wang Yangming's core teaching: knowledge and action are one — truly knowing something means acting on it.,,道理谁都懂，难的是知行合一，真的每天去做。,"知 zhī：知道、认识 — knowing
+行 xíng：行动、实践 — doing
+合 hé：合在一起 — to unite
+一 yī：一体 — one
+直译：Knowing and doing unite as one.",,learning-notes topic::confucianism topic::philosophy,,,images/zh-phrase-0045.svg
+zh-phrase-0046,Chinese Phrases 俗语,欲擒故纵,欲擒故纵,yù qín gù zòng,,三十六计之一：想要抓住对方，故意先放松一步，让对方放松警惕。,to loosen the reins in order to catch; play hard to get,to loosen the reins in order to catch; play hard to get,,"One of the Thirty-Six Stratagems: deliberately let your target go a little so they relax, making them easier to capture. Also 'playing hard to get'.",,他故意说不急着要答复，其实是欲擒故纵。,"欲 yù：想要 — to want
+擒 qín：捉拿 — to capture
+故 gù：故意 — deliberately
+纵 zòng：放走 — to release
+直译：Wanting to capture, deliberately release.",,learning-notes topic::chengyu topic::strategy,,,images/zh-phrase-0046.svg
+zh-phrase-0047,Chinese Phrases 俗语,行得正，坐得端,行得正，坐得端,"xíng de zhèng, zuò de duān",,为人正派、行为端正，不怕别人议论。,to act honestly and have nothing to hide,to act honestly and have nothing to hide,,"If you walk upright and sit straight, you have nothing to fear: an honest person doesn't worry about gossip or scrutiny.",,审计随便查，我行得正坐得端，没什么好怕的。,"行 xíng：走路、做事 — to walk / act
+得 de：得（结构助词）— (manner)
+正 zhèng：正直 — upright
+坐 zuò：坐 — to sit
+端 duān：端正 — straight
+直译：Walk upright, sit straight.",,learning-notes topic::character topic::proverb,,,images/zh-phrase-0047.svg
+zh-phrase-0048,Chinese Phrases 俗语,物美价廉,物美价廉,wù měi jià lián,,东西质量好，价格又便宜。,good quality at a low price; great value,good quality at a low price; great value,,Good quality and cheap price: excellent value for money.,,这家小店的鸡饭物美价廉，每天中午都排长队。,"物 wù：东西 — goods
+美 měi：好 — fine
+价 jià：价格 — price
+廉 lián：便宜 — cheap
+直译：Goods fine, price cheap.",,learning-notes topic::chengyu topic::shopping,,,images/zh-phrase-0048.svg
+zh-phrase-0049,Chinese Phrases 俗语,爱憎分明,爱憎分明,ài zēng fēn míng,,爱什么、恨什么，立场非常鲜明。,clear about what one loves and hates; principled,clear about what one loves and hates; principled,,"To be very clear about what one loves and what one hates; having firm, outspoken values.",,她性格爱憎分明，看不惯的事当场就说。,"爱 ài：爱 — love
+憎 zēng：憎恨 — hate
+分 fēn：分开 — separate
+明 míng：清楚 — clear
+直译：Love and hate clearly separated.",,learning-notes topic::chengyu topic::describing-people,,,images/zh-phrase-0049.svg
+zh-phrase-0050,Chinese Phrases 俗语,愤世嫉俗,愤世嫉俗,fèn shì jí sú,,对社会现实和世俗风气不满、愤恨。,cynical; embittered with the world,cynical; embittered with the world,,Angry at the world and resentful of its vulgar ways: cynical and embittered about society.,,被裁员之后，他变得有点愤世嫉俗，觉得所有公司都一样黑。,"愤 fèn：愤怒 — angry
+世 shì：世界、社会 — the world
+嫉 jí：憎恶（古义，不是“嫉妒”）— to detest
+俗 sú：世俗、庸俗 — vulgar customs
+直译：Angry at the world, detesting its vulgarity.",,learning-notes topic::chengyu topic::describing-people,,,images/zh-phrase-0050.svg
+zh-phrase-0051,Chinese Phrases 俗语,天之道，损有余而补不足,天之道，损有余而补不足,"tiān zhī dào, sǔn yǒu yú ér bǔ bù zú",,出自《道德经》第七十七章：自然的规律是减少有余的、补充不足的；后句“人之道则不然，损不足以奉有余”，批评人类社会恰好相反。,the way of heaven takes from excess to supply what is lacking,the way of heaven takes from excess to supply what is lacking,,Daodejing ch. 77: the way of Heaven takes from what has excess and gives to what is lacking (balance). The next line contrasts it: the way of man takes from those lacking to give to those with excess.,,马太效应让强者愈强，恰恰违背了“天之道，损有余而补不足”。,"天 tiān：自然 — heaven
+之 zhī：的 — of
+道 dào：规律 — way
+损 sǔn：减少 — to reduce
+有余 yǒu yú：多余的 — what has surplus
+而 ér：并且 — and
+补 bǔ：补充 — to supplement
+不足 bùzú：不够的 — what is lacking
+直译：Heaven's way reduces surplus and supplements the lacking.",,learning-notes topic::classics topic::taoism,,,images/zh-phrase-0051.svg
+zh-phrase-0052,Chinese Phrases 俗语,囊中羞涩,囊中羞涩,náng zhōng xiū sè,,口袋里没钱，手头紧（委婉说法）。,short of money; strapped for cash,short of money; strapped for cash,,"The bag in one's pocket is 'shy' (empty): a polite, humorous way of saying one is short of money.",,月底囊中羞涩，聚餐我就不去了。,"囊 náng：口袋、钱袋 — purse
+中 zhōng：里面 — inside
+羞涩 xiūsè：害羞、拘谨 — shy, embarrassed
+直译：The inside of the purse is shy.",,learning-notes topic::chengyu topic::money,,,images/zh-phrase-0052.svg
+zh-phrase-0053,Chinese Phrases 俗语,置之死地而后生,置之死地而后生,zhì zhī sǐ dì ér hòu shēng,,出自《孙子兵法·九地》：把军队放在没有退路的绝境，士兵就会拼死作战而求生。比喻断绝退路后反而能成功。,"put in a desperate position, one fights back to survive; burn the boats","put in a desperate position, one fights back to survive",,From Sun Tzu's Art of War: put troops where there is no retreat and they will fight their way to survival. Cutting off your own escape route can push you to succeed; 'burn your boats'.,,他辞职全职创业，就是想置之死地而后生。,"置 zhì：放置 — to place
+之 zhī：他们（代词）— them
+死地 sǐdì：没有退路的绝境 — deadly ground
+而后 érhòu：然后才 — and only then
+生 shēng：活下来 — to survive
+直译：Place them in deadly ground, and then they live.",,learning-notes topic::classics topic::strategy,,,images/zh-phrase-0053.svg
+zh-phrase-0054,Chinese Phrases 俗语,知易行难,知易行难,zhī yì xíng nán,,懂道理容易，真正做到难。（孙中山曾提出相反的“知难行易”。）,easier said than done,easier said than done,,"Knowing is easy, doing is hard: easier said than done.",,早睡早起谁都知道好，知易行难啊。,"知 zhī：知道 — to know
+易 yì：容易 — easy
+行 xíng：做 — to do
+难 nán：难 — hard
+直译：Knowing easy, doing hard.",,learning-notes topic::chengyu topic::philosophy,,,images/zh-phrase-0054.svg
+zh-phrase-0055,Chinese Phrases 俗语,五花八门,五花八门,wǔ huā bā mén,,原指古代兵法的“五行阵”和“八门阵”，后比喻花样繁多、变化多端。,all kinds of; a wide variety,all kinds of; a wide variety,,"Originally the 'five-element' and 'eight-gate' battle formations of ancient warfare; now means all sorts of things, a bewildering variety.",,用户反馈的问题五花八门，什么都有。,"五 wǔ：五 — five
+花 huā：五行阵（花样）— (five-element) formation
+八 bā：八 — eight
+门 mén：八门阵 — (eight-gate) formation
+直译：Five flowers, eight gates.",,learning-notes topic::chengyu,,,images/zh-phrase-0055.svg
+zh-phrase-0056,Chinese Phrases 俗语,为山九仞，功亏一篑,为山九仞，功亏一篑,"wéi shān jiǔ rèn, gōng kuī yí kuì",,出自《尚书·旅獒》：堆一座九仞高的山，只差最后一筐土而没完成。比喻事情只差最后一点而失败，令人惋惜。,to fall at the last hurdle,to fall at the last hurdle,,"From the Book of Documents: building a mountain nine ren high, the work fails for lack of one last basket of earth. To fail at the very last step.",,项目都到上线前一天了，因为一个配置错误功亏一篑。,"为 wéi：堆、建造 — to build
+山 shān：山 — mountain
+九 jiǔ：九 — nine
+仞 rèn：古代长度单位，约七尺 — an ancient unit (~7 feet)
+功 gōng：功劳、成果 — the achievement
+亏 kuī：缺少 — to fall short
+一 yī：一 — one
+篑 kuì：盛土的竹筐 — basket (of earth)
+直译：Building a mountain nine ren high, the work falls short by one basket.",,learning-notes topic::chengyu topic::classics,,,images/zh-phrase-0056.svg
+zh-phrase-0057,Chinese Phrases 俗语,不以物喜，不以己悲,不以物喜，不以己悲,"bù yǐ wù xǐ, bù yǐ jǐ bēi",,出自范仲淹《岳阳楼记》：不因外物好坏而喜，不因个人得失而悲，形容心境豁达。,neither elated by gains nor saddened by personal losses; equanimity,neither elated by gains nor saddened by personal losses,,From Fan Zhongyan's 'Yueyang Tower': not to rejoice over external gains nor grieve over personal losses — equanimity.,,升职没轮到我，不以物喜不以己悲，继续好好干。,"不 bù：不 — not
+以 yǐ：因为 — because of
+物 wù：外物、外在得失 — external things
+喜 xǐ：高兴 — to rejoice
+己 jǐ：自己的境遇 — one's own lot
+悲 bēi：悲伤 — to grieve
+直译：Not glad because of things, not sad because of self.",,learning-notes topic::classics topic::mindset,,,images/zh-phrase-0057.svg
+zh-phrase-0058,Chinese Phrases 俗语,一骑绝尘,一骑绝尘,yí jì jué chén,,一人一马奔驰在前，后面的人连扬起的尘土都看不到。比喻远远领先。,to be far ahead of the pack,to be far ahead of the pack,,One rider gallops so far ahead the others can't even see his dust: to be far ahead of everyone else.,,这款手机发布后销量一骑绝尘，对手望尘莫及。,"一 yí：一 — one
+骑 jì：一人一马（古音 jì）— horseman
+绝 jué：断绝、甩开 — to leave behind
+尘 chén：尘土 — dust
+直译：One horseman leaves the dust behind.",,learning-notes topic::chengyu topic::competition,,,images/zh-phrase-0058.svg
+zh-phrase-0059,Chinese Phrases 俗语,大恩如大仇,大恩如大仇,dà ēn rú dà chóu,,恩惠太大，对方无法回报，反而心生怨恨。与“斗米恩，升米仇”意思相近。,too great a favour breeds resentment,too great a favour breeds resentment,,"A favour so big the recipient can never repay it can turn into resentment, like a great grudge. Similar to 斗米恩，升米仇.",,你帮他太多他反而躲着你，正应了“大恩如大仇”。,"大 dà：大的 — great
+恩 ēn：恩惠 — favour
+如 rú：如同 — is like
+仇 chóu：仇恨 — enmity
+直译：A great favour is like a great enmity.",,learning-notes topic::proverb topic::relationships,,,images/zh-phrase-0059.svg
+zh-phrase-0060,Chinese Phrases 俗语,我生待明日，万事成蹉跎,我生待明日，万事成蹉跎,"wǒ shēng dài míngrì, wànshì chéng cuōtuó",,出自明代钱福《明日歌》：一辈子都等明天再做，什么事都会被耽误。,"if you always wait for tomorrow, everything will slip away",if you always wait for tomorrow,,"From Qian Fu's 'Song of Tomorrow' (Ming): if I spend my life waiting for tomorrow, everything will slip away and come to nothing.",,说了三年要学日语还没开始，我生待明日，万事成蹉跎啊。,"我生 wǒ shēng：我这一生 — my life
+待 dài：等待 — to wait for
+明日 míngrì：明天 — tomorrow
+万事 wànshì：所有事情 — everything
+成 chéng：变成 — to become
+蹉跎 cuōtuó：时光白白耗费、一事无成 — wasted time, frittered away
+直译：If my life waits for tomorrow, all things become wasted.",,learning-notes topic::poetry topic::procrastination,,,images/zh-phrase-0060.svg
+zh-phrase-0061,Chinese Phrases 俗语,拣日不如撞日，撞日不如今日,拣日不如撞日，撞日不如今日,"jiǎn rì bù rú zhuàng rì, zhuàng rì bù rú jīn rì",,特意挑日子不如碰上哪天就哪天，碰上哪天不如就今天。劝人马上行动。,there's no time like the present,there's no time like the present,,"Picking an auspicious day is not as good as whatever day you happen to run into, and that day is not as good as today: there's no time like the present.",,既然都碰上了，拣日不如撞日，今晚就一起吃饭吧！,"拣 jiǎn：挑选 — to pick
+日 rì：日子 — day
+不如 búrú：比不上 — not as good as
+撞 zhuàng：碰巧遇到 — to bump into
+今日 jīnrì：今天 — today
+直译：Picking a day is not as good as bumping into one; bumping into one is not as good as today.",,learning-notes topic::action topic::proverb,,,images/zh-phrase-0061.svg
+zh-phrase-0062,Chinese Phrases 俗语,看山是山，看山不是山，看山还是山,看山是山，看山不是山，看山还是山,"kàn shān shì shān, kàn shān bú shì shān, kàn shān hái shì shān",,出自宋代青原惟信禅师（见《五灯会元》），描述人生认知的三重境界：初看表象，继而看破表象，最终返璞归真。,mountains are mountains; then they are not; then they are again (three stages of understanding),mountains are mountains,,"Zen master Qingyuan Weixin's three stages of understanding: first, a mountain is just a mountain; with deeper study, the mountain is no longer simply a mountain; after enlightenment, it is a mountain again — seen plainly, but with full understanding.",,刚学编程觉得框架就是框架，后来觉得都是抽象，现在又觉得框架就是框架——看山还是山。,"看 kàn：看 — to see
+山 shān：山 — mountain
+是 shì：是 — is
+不是 búshì：不是 — is not
+还是 háishì：仍然是 — is still
+直译：Seeing a mountain as a mountain; as not a mountain; as still a mountain.",,learning-notes topic::buddhism topic::philosophy,,,images/zh-phrase-0062.svg
+zh-phrase-0063,Chinese Phrases 俗语,打肿脸充胖子,打肿脸充胖子,dǎ zhǒng liǎn chōng pàngzi,,把脸打肿装作胖（旧时胖代表富足）。比喻没有能力却硬撑门面。,to keep up appearances beyond one's means,to keep up appearances beyond one's means,,Slap your face till it swells so you look plump (plumpness once meant prosperity): to put up a false front of wealth or ability you don't have.,,工资不高还非要买名牌包，这不是打肿脸充胖子吗？,"打 dǎ：打 — to hit
+肿 zhǒng：肿起来 — swollen
+脸 liǎn：脸 — face
+充 chōng：冒充、假装 — to pass oneself off as
+胖子 pàngzi：胖人（旧时象征富足）— fat person (= well-off)
+直译：Hit your face swollen to pass as a fat man.",,learning-notes topic::money topic::proverb,,,images/zh-phrase-0063.svg
+zh-phrase-0064,Chinese Phrases 俗语,穿小鞋,穿小鞋,chuān xiǎo xié,,暗中刁难、打击报复，多指上级对下级。,to make life difficult for someone (out of spite),to make life difficult for someone (out of spite),,"Make someone wear shoes that are too small: secretly make life hard for someone, usually a boss taking petty revenge on a subordinate.",,他在会上顶撞了经理，之后就一直被穿小鞋。,"穿 chuān：穿 — to wear
+小 xiǎo：小的 — small
+鞋 xié：鞋子 — shoes
+直译：(Make someone) wear small shoes.",,learning-notes topic::idiom topic::workplace,,,images/zh-phrase-0064.svg
+zh-phrase-0065,Chinese Phrases 俗语,躲得了一时，躲不了一世,躲得了一时，躲不了一世,"duǒ de liǎo yìshí, duǒ bù liǎo yíshì",,能躲得过一阵子，躲不过一辈子。迟早要面对。,you can run but you can't hide,you can run but you can't hide,,You can hide for a while but not for a lifetime: problems you avoid will eventually catch up with you.,,这个技术债躲得了一时躲不了一世，迟早要还。,"躲 duǒ：躲避 — to hide
+得了 de liǎo：能够 — can
+一时 yìshí：一阵子 — for a while
+不了 bù liǎo：不能 — cannot
+一世 yíshì：一辈子 — a lifetime
+直译：Can hide for a moment, can't hide for a lifetime.",,learning-notes topic::proverb topic::responsibility,,,images/zh-phrase-0065.svg
+zh-phrase-0066,Chinese Phrases 俗语,博览群书,博览群书,bó lǎn qún shū,,广泛地阅读各种书籍，形容学识渊博。,widely read,widely read,,To read widely across many books; well-read and learned.,,他博览群书，从历史聊到量子力学都头头是道。,"博 bó：广泛 — widely
+览 lǎn：阅读、看 — to read, view
+群 qún：众多 — many
+书 shū：书 — books
+直译：Widely read the many books.",,learning-notes topic::chengyu topic::learning,,,images/zh-phrase-0066.svg
+zh-phrase-0067,Chinese Phrases 俗语,人心中的成见是一座大山,人心中的成见是一座大山,rén xīnzhōng de chéngjiàn shì yí zuò dà shān,,出自动画电影《哪吒之魔童降世》（2019）中申公豹的台词：人心中的偏见像大山一样，怎么努力都难以搬动。,prejudice is a mountain in people's hearts,prejudice is a mountain in people's hearts,,"A line from the 2019 animated film 'Ne Zha': prejudice in people's hearts is like a mountain — no matter how hard you try, it's almost impossible to move.",,不管她多努力，大家还是觉得她靠关系，成见真是一座大山。,"人心 rénxīn：人的内心 — people's hearts
+中的 zhōng de：里面的 — within
+成见 chéngjiàn：事先形成的偏见（成 = 已经形成，见 = 看法）— prejudice
+是 shì：是 — is
+一座 yí zuò：一座（量词）— a
+大山 dàshān：大山 — great mountain
+直译：The prejudice in people's hearts is a great mountain.",,learning-notes topic::movie-quote topic::society,,,images/zh-phrase-0067.svg
+zh-phrase-0068,Chinese Phrases 俗语,同呼吸，共命运,同呼吸，共命运,"tóng hūxī, gòng mìngyùn",,一起呼吸，命运相连，形容利害一致、休戚与共。,to share the same breath and the same fate; in it together,to share the same breath and the same fate,,"Breathing the same air and sharing the same fate: people bound together, sharing good and bad fortune.",,疫情期间，全社会同呼吸、共命运。,"同 tóng：一起 — together
+呼吸 hūxī：呼吸 — to breathe
+共 gòng：共同 — to share
+命运 mìngyùn：命运 — fate
+直译：Breathe together, share fate.",,learning-notes topic::idiom topic::solidarity,,,images/zh-phrase-0068.svg
+zh-phrase-0069,Chinese Phrases 俗语,人穷莫入众，言轻莫劝人,人穷莫入众，言轻莫劝人,"rén qióng mò rù zhòng, yán qīng mò quàn rén",,民间俗语：穷的时候别往人堆里凑，人微言轻时别去劝人。告诫人要有自知之明。,"when poor, don't join the crowd; when your words carry no weight, don't give advice","when poor, don't join the crowd",,"When you're poor, don't push into crowds (you'll be looked down on); when your words carry little weight, don't try to advise others (they won't listen). Know your position.",,我刚入职就去劝总监改方案，后来才懂“言轻莫劝人”。,"人 rén：人 — a person
+穷 qióng：穷 — poor
+莫 mò：不要 — do not
+入 rù：进入 — to enter
+众 zhòng：人群 — the crowd
+言 yán：话 — words
+轻 qīng：没分量 — light, carry no weight
+劝 quàn：劝说 — to advise
+直译：When poor, don't enter the crowd; when words are light, don't advise people.",,learning-notes topic::proverb topic::wisdom,,,images/zh-phrase-0069.svg
+zh-phrase-0070,Chinese Phrases 俗语,打铁还需自身硬,打铁还需自身硬,dǎ tiě hái xū zìshēn yìng,,打铁的人自己要强壮。比喻要做好事情、要求别人，首先自己要过硬。,"to forge iron, you must be strong yourself; practice what you preach","to forge iron, you must be strong yourself",,"To forge iron, the smith himself must be strong: to do a job well or demand standards from others, you must first be competent and upright yourself.",,想让团队重视代码质量，打铁还需自身硬，我自己的 PR 先要写好。,"打铁 dǎ tiě：锻造铁器 — to forge iron
+还 hái：仍然、还是 — still
+需 xū：需要 — needs
+自身 zìshēn：自己 — oneself
+硬 yìng：硬、强 — hard, strong
+直译：Forging iron still requires the smith himself to be hard.",,learning-notes topic::leadership topic::proverb,,,images/zh-phrase-0070.svg
+zh-phrase-0071,Chinese Phrases 俗语,赶鸭子上架,赶鸭子上架,gǎn yāzi shàng jià,,鸭子不会上架，硬赶它上去。比喻强迫人做能力不及的事。,to force someone to do something beyond their ability,to force someone to do something beyond their ability,,Driving a duck up onto a perch (ducks can't roost): forcing someone to do something they're not capable of.,,我从没做过前端，这次是被赶鸭子上架。,"赶 gǎn：驱赶 — to drive
+鸭子 yāzi：鸭子 — duck
+上 shàng：上去 — to go up
+架 jià：架子 — perch, rack
+直译：Drive a duck onto the rack.",,learning-notes topic::proverb topic::workplace,,,images/zh-phrase-0071.svg
+zh-phrase-0072,Chinese Phrases 俗语,墙头草,墙头草,qiángtóu cǎo,,“墙头草，两边倒”：长在墙头的草随风摇摆。比喻没有立场、看哪边强就倒向哪边的人。,fence-sitter; someone who sways with the wind,fence-sitter; someone who sways with the wind,,Grass growing on top of a wall bends whichever way the wind blows: a person with no firm position who sides with whoever is stronger.,,他开会时谁说话就附和谁，典型的墙头草。,"墙 qiáng：墙 — wall
+头 tóu：顶端 — top
+草 cǎo：草 — grass
+直译：Grass on top of the wall (sways both ways).",,learning-notes topic::describing-people topic::idiom,,,images/zh-phrase-0072.svg
+zh-phrase-0073,Chinese Phrases 俗语,投名状,投名状,tóumíngzhuàng,,源自《水浒传》：入伙梁山前要先杀一个人，作为表忠心的凭证。比喻加入某个团体前表忠诚的行动。,a pledge of allegiance (proof of loyalty),a pledge of allegiance (proof of loyalty),,"In 'Water Margin', to join the outlaws of Liangshan a newcomer had to kill someone as proof of loyalty. Now: an act done to prove one's loyalty to a new group or boss.",,新官上任先开掉几个老员工，算是交了投名状。,"投 tóu：投靠、交上 — to submit / join
+名 míng：名字、身份 — name
+状 zhuàng：文书、凭证 — document, certificate
+直译：A certificate submitted with one's name.",,learning-notes topic::literature-history topic::politics,,,images/zh-phrase-0073.svg
+zh-phrase-0074,Chinese Phrases 俗语,有教无类,有教无类,yǒu jiào wú lèi,,出自《论语·卫灵公》：教育不分贵贱贤愚，人人都可以受教育。,"education for all, without discrimination","education for all, without discrimination",,"From the Analects: in teaching, make no distinction of class or background — education should be open to all.",,孔子主张有教无类，打破了贵族对教育的垄断。,"有 yǒu：有 — there is
+教 jiào：教育 — teaching
+无 wú：没有 — no
+类 lèi：类别（贵贱、贤愚）— categories
+直译：There is teaching, there are no categories.",,learning-notes topic::classics topic::education,,,images/zh-phrase-0074.svg
+zh-phrase-0075,Chinese Phrases 俗语,赞不绝口,赞不绝口,zàn bù jué kǒu,,不停地称赞，形容非常满意。,to be full of praise; to rave about,to be full of praise; to rave about,,"Praise that doesn't stop coming out of one's mouth: to rave about something, full of praise.",,客户试用了新版本，对性能赞不绝口。,"赞 zàn：称赞 — to praise
+不 bù：不 — not
+绝 jué：断绝、停止 — to stop
+口 kǒu：嘴 — mouth
+直译：Praise doesn't cease from the mouth.",,learning-notes topic::chengyu topic::communication,,,images/zh-phrase-0075.svg
+zh-phrase-0076,Chinese Phrases 俗语,好好学习，天天向上（是成语吗？）,好好学习，天天向上,"hǎohǎo xuéxí, tiāntiān xiàngshàng",,不是成语。出自毛泽东 1951 年为北京育才学校的题词，后成为家喻户晓的口号。,study hard and improve every day,study hard and improve every day,,"Not a classical idiom: a slogan written by Mao Zedong in 1951 for a Beijing school, meaning 'study hard and make progress every day'. Now posted in classrooms everywhere.",,小学教室墙上贴着“好好学习，天天向上”八个大字。,"好好 hǎohǎo：认真地 — properly
+学习 xuéxí：学习 — to study
+天天 tiāntiān：每天 — every day
+向上 xiàngshàng：进步 — upward, improve
+直译：Study properly, go upward every day.",,learning-notes topic::education topic::slogan,,,images/zh-phrase-0076.svg
+zh-phrase-0077,Chinese Phrases 俗语,行善积德,行善积德,xíng shàn jī dé,,做好事，积累功德。,to do good deeds and accumulate merit,to do good deeds and accumulate merit,,To do good deeds and build up moral merit (often with the belief it brings blessings).,,奶奶一辈子行善积德，街坊邻居都很敬重她。,"行 xíng：做 — to do
+善 shàn：善事 — good deeds
+积 jī：积累 — to accumulate
+德 dé：功德 — virtue, merit
+直译：Do good, accumulate virtue.",,learning-notes topic::chengyu topic::morality,,,images/zh-phrase-0077.svg
+zh-phrase-0078,Chinese Phrases 俗语,土鸡瓦犬,土鸡瓦犬,tǔ jī wǎ quǎn,,泥捏的鸡、瓦做的狗。比喻徒有其表、不堪一击的对手。出自《三国演义》关羽语：“吾观之，如土鸡瓦犬耳！”,clay chickens and tile dogs — worthless opponents,clay chickens and tile dogs — worthless opponents,,Chickens of clay and dogs of tile: opponents who look like something but are worthless. Guan Yu says of enemy generals in 'Romance of the Three Kingdoms': they look to me like clay chickens and tile dogs.,,在冠军队面前，这几支新球队不过是土鸡瓦犬。,"土 tǔ：泥土做的 — (made of) clay
+鸡 jī：鸡 — chicken
+瓦 wǎ：瓦片做的 — (made of) tile
+犬 quǎn：狗 — dog
+（原句末尾的“耳” ěr：句末语气词，罢了 — merely）
+直译：Clay chickens and tile dogs.",,learning-notes topic::chengyu topic::literature-history,,,images/zh-phrase-0078.svg
+zh-phrase-0079,Chinese Phrases 俗语,不思进取,不思进取,bù sī jìn qǔ,,不想着进步、向上，安于现状。,unmotivated; complacent,unmotivated; complacent,,"Not thinking of making progress: complacent, content to stay where one is.",,他在这个岗位待了十年，不思进取，技术早就落后了。,"不 bù：不 — not
+思 sī：想 — to think of
+进 jìn：前进 — to advance
+取 qǔ：争取 — to strive for
+直译：Not thinking to advance and strive.",,learning-notes topic::career topic::chengyu,,,images/zh-phrase-0079.svg
+zh-phrase-0080,Chinese Phrases 俗语,抑扬顿挫,抑扬顿挫,yì yáng dùn cuò,,说话或朗读时声音高低起伏、停顿转折，富有节奏感。（注意不是“阴阳顿挫”）,with rhythmic cadence; modulated intonation,with rhythmic cadence; modulated intonation,,"Rising and falling, pausing and turning: speech or reading delivered with expressive rhythm and intonation.",,老师朗读课文抑扬顿挫，全班都听入迷了。,"抑 yì：压低（声音）— to lower
+扬 yáng：提高（声音）— to raise
+顿 dùn：停顿 — to pause
+挫 cuò：转折 — to turn
+直译：Lowering, raising, pausing, turning.",,learning-notes topic::chengyu topic::speaking,,,images/zh-phrase-0080.svg
+zh-phrase-0081,Chinese Phrases 俗语,乱世道士下山，盛世和尚开门,乱世道士下山，盛世和尚开门,"luànshì dàoshì xià shān, shèngshì héshang kāi mén",,乱世时道士下山救世、出来做事；太平盛世时和尚开山门接受香火供奉。比喻乱世需要实干救世的人，盛世则安享供养。,In chaos the Daoists come down the mountain; in prosperity the monks open their gates.,In chaos the Daoists come down the mountain,,"A folk saying: in times of chaos, Daoist priests leave their mountain retreats to help save the world; in times of peace and plenty, Buddhist monks open their temple gates to receive offerings. Troubled times call for doers, good times reward those who wait.",,有人说“乱世道士下山，盛世和尚开门”，经济不好的时候反而是务实的人出头。,"乱世 luànshì：动乱的时代 — chaotic times
+道士 dàoshì：道教修行者 — Daoist priest
+下山 xià shān：离开山林，入世 — come down the mountain
+盛世 shèngshì：兴盛太平的时代 — prosperous era
+和尚 héshang：佛教僧人 — Buddhist monk
+开门 kāi mén：打开寺门（接受香客）— open the gates
+直译：In chaos, Daoists descend the mountain; in prosperity, monks open the door.",,learning-notes list-2 topic::proverb topic::society,,,images/zh-phrase-0081.svg
+zh-phrase-0082,Chinese Phrases 俗语,尽人事，听天命,尽人事，听天命,"jìn rénshì, tīng tiānmìng",,把自己该做的事尽力做好，结果交给命运。,Do your best and leave the rest to fate.,Do your best and leave the rest to fate,,"Do everything within your power, then accept whatever outcome heaven decides.",,面试准备得差不多了，剩下的就尽人事，听天命吧。,"尽 jìn：用尽、竭尽 — to exhaust, do fully
+人事 rénshì：人能做的事 — what humans can do
+听 tīng：听从、任凭 — to obey, leave to
+天命 tiānmìng：上天的安排 — heaven's will
+直译：Exhaust human effort, obey heaven's will.",,learning-notes list-2 topic::mindset topic::proverb,,,images/zh-phrase-0082.svg
+zh-phrase-0083,Chinese Phrases 俗语,混淆视听,混淆视听,hùnxiáo shìtīng,,用假象或谎话搅乱别人的看法和判断。,to muddy the waters; to mislead the public,to muddy the waters; to mislead the public,,To deliberately confuse what people see and hear so they can't judge the truth.,障眼法，混淆视听。,他故意放出假消息混淆视听，好让大家不去查真正的问题。,"混 hùn：搅混 — to mix up
+淆 xiáo：使混乱 — to confuse
+视 shì：看到的 — what is seen
+听 tīng：听到的 — what is heard
+直译：Confuse what is seen and heard.",,learning-notes list-2 topic::chengyu topic::communication,,,images/zh-phrase-0083.svg
+zh-phrase-0084,Chinese Phrases 俗语,字里行间,字里行间,zì lǐ háng jiān,,文字的字句之间，指文章中没有直接说出来、但隐含的意思。,between the lines,between the lines,,Between the words and lines of a text — the implied meaning that isn't stated directly. 读懂字里行间 = to read between the lines.,读懂字里行间。,他的邮件很客气，但字里行间都是不满。,"字 zì：字 — characters
+里 lǐ：之中 — within
+行 háng：行（文字的一行）— lines (of text)
+间 jiān：之间 — between
+直译：Within the characters, between the lines.",,learning-notes list-2 topic::chengyu topic::communication,,,images/zh-phrase-0084.svg
+zh-phrase-0085,Chinese Phrases 俗语,走下坡路,走下坡路,zǒu xiàpōlù,,往下坡的方向走，比喻情况越来越差、走向衰落。,to go downhill; to decline,to go downhill; to decline,,To walk down a slope — to steadily get worse or decline.,开始走下坡路。,这家公司从去年开始走下坡路，已经裁了两轮员了。,"走 zǒu：走 — to walk
+下坡 xiàpō：向下的坡 — downward slope
+路 lù：路 — road
+直译：Walk the downhill road.",,learning-notes list-2 topic::career topic::idiom,,,images/zh-phrase-0085.svg
+zh-phrase-0086,Chinese Phrases 俗语,良言一句三冬暖，恶语伤人六月寒,良言一句三冬暖，恶语伤人六月寒,"liángyán yí jù sān dōng nuǎn, èyǔ shāng rén liù yuè hán",,一句好话能让人在寒冬里也感到温暖；恶毒的话伤人，让人在盛夏也觉得心寒。劝人说话要善良。,A kind word warms three winters; a cruel word chills even in June.,A kind word warms three winters,,"One kind sentence can keep someone warm through the coldest winter, while hurtful words can make them feel frozen even in midsummer — words have lasting power, so speak kindly.",,批评下属时注意措辞，良言一句三冬暖，恶语伤人六月寒。,"良言 liángyán：好话 — kind words
+一句 yí jù：一句 — one sentence
+三冬 sān dōng：冬季三个月，指整个寒冬 — the three winter months
+暖 nuǎn：温暖 — warm
+恶语 èyǔ：恶毒的话 — cruel words
+伤 shāng：伤害 — to hurt
+人 rén：人 — people
+六月 liù yuè：农历六月，盛夏 — the sixth (lunar) month, midsummer
+寒 hán：寒冷 — cold
+直译：One good word: three winters warm; cruel words hurt people: June cold.",,learning-notes list-2 topic::communication topic::proverb,,,images/zh-phrase-0086.svg
+zh-phrase-0087,Chinese Phrases 俗语,铁公鸡——一毛不拔,铁公鸡一毛不拔|一毛不拔|铁公鸡,tiě gōngjī — yì máo bù bá,,歇后语。铁做的公鸡一根毛也拔不下来，比喻极其吝啬的人。,an iron rooster — won't give up a single feather (a miser),an iron rooster,,A xiehouyu: you can't pluck a single feather from an iron rooster — describes an extremely stingy person.,铁公鸡一毛也不拔。,他是出了名的铁公鸡，同事聚餐从来不掏钱。,"铁 tiě：铁做的 — iron
+公鸡 gōngjī：公鸡 — rooster
+一毛 yì máo：一根毛（也指一毛钱）— one feather (also one cent)
+不 bù：不 — not
+拔 bá：拔 — to pluck
+直译：Iron rooster — not one feather can be plucked.",,learning-notes list-2 topic::money topic::xiehouyu,,,images/zh-phrase-0087.svg
+zh-phrase-0088,Chinese Phrases 俗语,老少皆宜 / 老幼咸宜,老少皆宜|老幼咸宜,lǎo shào jiē yí / lǎo yòu xián yí,,老人和小孩都适合，指适合所有年龄的人。,suitable for all ages,suitable for all ages,,Suitable for both old and young; for all ages.,,这部动画片老少皆宜，全家可以一起看。,"老 lǎo：老人 — the old
+少 / 幼 shào / yòu：年轻人、小孩 — the young
+皆 / 咸 jiē / xián：都（咸是文言）— all
+宜 yí：适合 — suitable
+直译：Old and young all find it suitable.",,learning-notes list-2 topic::chengyu,,,images/zh-phrase-0088.svg
+zh-phrase-0089,Chinese Phrases 俗语,知难而退,知难而退,zhī nán ér tuì,,知道困难就退缩；也指明白情况不利，主动放弃。,to back off in the face of difficulty,to back off in the face of difficulty,,"Recognising the difficulty and retreating — either backing down, or sensibly withdrawing when something isn't feasible.",,对方报价太高，我们只好知难而退。,"知 zhī：知道 — to know
+难 nán：困难 — difficulty
+而 ér：就、于是 — and then
+退 tuì：后退 — to retreat
+直译：Know the difficulty and retreat.",,learning-notes list-2 topic::chengyu topic::decision-making,,,images/zh-phrase-0089.svg
+zh-phrase-0090,Chinese Phrases 俗语,掐指一算,掐指一算,qiā zhǐ yí suàn,,算命先生用手指掐着推算；常用来调侃自己“一算就知道”。,to count on one's fingers (like a fortune-teller); to work it out,to count on one's fingers (like a fortune-teller),,Fortune-tellers count on their finger joints to divine; used jokingly to mean 'I can tell / I've figured it out'.,,我掐指一算，你今天肯定又要加班。,"掐 qiā：用指尖按、掐 — to pinch, press
+指 zhǐ：手指 — finger
+一 yí：一下 — once
+算 suàn：推算 — to calculate, divine
+直译：Press the fingers and calculate once.",,learning-notes list-2 topic::idiom topic::spoken,,,images/zh-phrase-0090.svg
+zh-phrase-0091,Chinese Phrases 俗语,不治之症,不治之症,bú zhì zhī zhèng,,治不好的病；也比喻无法解决的问题。,incurable disease; (fig.) an unsolvable problem,incurable disease; (fig.) an unsolvable problem,,"An illness that cannot be cured; figuratively, a problem with no fix.",,拖延症简直是我的不治之症。,"不 bú：不 — not
+治 zhì：治疗 — to cure
+之 zhī：的 — of
+症 zhèng：病症 — illness
+直译：An illness that cannot be cured.",,learning-notes list-2 topic::chengyu topic::medical,,,images/zh-phrase-0091.svg
+zh-phrase-0092,Chinese Phrases 俗语,半斤八两,半斤八两,bàn jīn bā liǎng,,旧制一斤是十六两，半斤就是八两。比喻彼此一样，不相上下（多含贬义）。,"six of one, half a dozen of the other","six of one, half a dozen of the other",,"In the old system 1 jin = 16 liang, so half a jin equals eight liang. Means two things are equally (usually equally bad).",,你俩的代码半斤八两，谁也别笑谁。,"半 bàn：一半 — half
+斤 jīn：重量单位（旧制十六两）— catty (old: 16 taels)
+八 bā：八 — eight
+两 liǎng：重量单位 — tael
+直译：Half a catty, eight taels (= the same).",,learning-notes list-2 topic::chengyu topic::comparison,,,images/zh-phrase-0092.svg
+zh-phrase-0093,Chinese Phrases 俗语,绵薄之力,绵薄之力,miánbó zhī lì,,微薄的力量，谦虚地说自己的能力或贡献。,my humble effort / modest contribution,my humble effort / modest contribution,,"Weak, thin strength — a humble way to describe one's own contribution.",,能为这次救灾尽一点绵薄之力，我很荣幸。,"绵 mián：丝绵，柔弱 — soft, frail (like silk floss)
+薄 bó：薄、少 — thin, meagre
+之 zhī：的 — of
+力 lì：力量 — strength
+直译：Frail, thin strength.",,learning-notes list-2 topic::chengyu topic::communication,,,images/zh-phrase-0093.svg
+zh-phrase-0094,Chinese Phrases 俗语,一潭死水,一潭死水,yì tán sǐ shuǐ,,一池不流动的水，比喻毫无生气、停滞不前的状态。,a stagnant pool; a dead end,a stagnant pool; a dead end,,"A pool of stagnant water — a situation with no life, change or progress.",,这个部门多年没有新人，像一潭死水。,"一 yì：一 — one
+潭 tán：深水池 — pool
+死 sǐ：不流动的 — dead, still
+水 shuǐ：水 — water
+直译：A pool of dead water.",,learning-notes list-2 topic::chengyu topic::workplace,,,images/zh-phrase-0094.svg
+zh-phrase-0095,Chinese Phrases 俗语,己所不欲，勿施于人,己所不欲，勿施于人,"jǐ suǒ bú yù, wù shī yú rén",,出自《论语·卫灵公》：自己不愿意的事，不要强加给别人。,Do not do to others what you would not want done to yourself.,Do not do to others what you would not want done to yourself,,Confucius's 'silver rule' from the Analects: don't impose on others what you yourself don't want.,,你自己都不想周末加班，就别让组员周末加班，己所不欲，勿施于人。,"己 jǐ：自己 — oneself
+所 suǒ：……的东西 — that which
+不欲 bú yù：不想要 — do not desire
+勿 wù：不要 — do not
+施 shī：施加 — to impose
+于 yú：给、对 — on
+人 rén：别人 — others
+直译：What you yourself don't desire, don't impose on others.",,learning-notes list-2 topic::classics topic::morality,,,images/zh-phrase-0095.svg
+zh-phrase-0096,Chinese Phrases 俗语,子非鱼，安知鱼之乐,子非鱼，安知鱼之乐,"zǐ fēi yú, ān zhī yú zhī lè",,出自《庄子·秋水》，惠子问庄子：你不是鱼，怎么知道鱼快乐？比喻你不是我，不能体会我的感受。庄子反问：“子非我，安知我不知鱼之乐？”,You are not a fish — how do you know the fish is happy?,You are not a fish — how do you know the fish is happy?,,From Zhuangzi: Huizi asks how Zhuangzi can know fish are happy when he isn't a fish. Used to say you can't truly know another's feelings. Zhuangzi's retort: 'You're not me — how do you know I don't know?',,别替我觉得辛苦，子非鱼，安知鱼之乐？,"子 zǐ：您（古代对人的尊称）— you
+非 fēi：不是 — are not
+鱼 yú：鱼 — fish
+安 ān：怎么、哪里 — how
+知 zhī：知道 — to know
+之 zhī：的 — 's
+乐 lè：快乐 — joy
+直译：You are not a fish; how do you know the fish's joy?",,learning-notes list-2 topic::classics topic::philosophy,,,images/zh-phrase-0096.svg
+zh-phrase-0097,Chinese Phrases 俗语,穷极一生,穷极一生,qióngjí yìshēng,,用尽一辈子的时间和精力。,to spend one's whole life (on something),to spend one's whole life (on something),,To exhaust one's entire lifetime pursuing something.,,有些人穷极一生，也在追求别人的认可。,"穷 qióng：用尽（古义，不是“贫穷”）— to exhaust
+极 jí：到尽头 — to the limit
+一生 yìshēng：一辈子 — a lifetime
+直译：Exhaust to the end one's whole life.",,learning-notes list-2 topic::chengyu topic::life,,,images/zh-phrase-0097.svg
+zh-phrase-0098,Chinese Phrases 俗语,尘归尘，土归土,尘归尘，土归土,"chén guī chén, tǔ guī tǔ",,来自基督教葬礼祷文，意思是人来自尘土，最终回归尘土；也引申为一切回到原本的位置、各归其所。,"ashes to ashes, dust to dust","ashes to ashes, dust to dust",,"Chinese rendering of the Christian burial phrase 'ashes to ashes, dust to dust': we come from dust and return to it; everything goes back where it came from.",,名利再多，最后也是尘归尘，土归土。,"尘 chén：尘埃 — dust, ashes
+归 guī：回到 — to return to
+土 tǔ：泥土 — earth
+直译：Dust returns to dust, earth returns to earth.",,learning-notes list-2 topic::proverb topic::religion,,,images/zh-phrase-0098.svg
+zh-phrase-0099,Chinese Phrases 俗语,唱独角戏,唱独角戏,chàng dújiǎoxì,,一个人表演整出戏；比喻一个人单独做本该多人一起做的事，没人配合。,a one-man show; to go it alone,a one-man show; to go it alone,,"Performing a play all by yourself — doing alone what should be a team effort, with no one supporting you.",一个人唱独角戏。,项目组其他人都不管，就我一个人唱独角戏。,"唱 chàng：演出 — to perform
+独 dú：单独 — alone
+角 jiǎo：角色 — role
+戏 xì：戏剧 — play
+直译：Perform a single-role play.",,learning-notes list-2 topic::idiom topic::workplace,,,images/zh-phrase-0099.svg
+zh-phrase-0100,Chinese Phrases 俗语,无事不登三宝殿,无事不登三宝殿,wú shì bù dēng sānbǎo diàn,,三宝殿指佛寺的大殿（佛、法、僧三宝），没事不会来。比喻上门一定有事相求。,One doesn't visit the temple without a reason — I've come because I need something.,One doesn't visit the temple without a reason,,You don't climb to the Three Treasures Hall (the main hall of a Buddhist temple) without a purpose — said when you visit someone because you need a favour.,,无事不登三宝殿，今天来是想请你帮个忙。,"无 wú：没有 — without
+事 shì：事情 — business
+不 bù：不 — not
+登 dēng：登上、进入 — to ascend, enter
+三宝 sānbǎo：佛、法、僧 — the Three Jewels (Buddha, Dharma, Sangha)
+殿 diàn：大殿 — hall
+直译：Without business, one does not ascend to the Three Treasures Hall.",,learning-notes list-2 topic::buddhism topic::proverb,,,images/zh-phrase-0100.svg
+zh-phrase-0101,Chinese Phrases 俗语,一叶落而知天下秋,一叶落而知天下秋,yí yè luò ér zhī tiānxià qiū,,出自《淮南子》，看到一片树叶落下，就知道秋天来了。比喻从细微的迹象推知整体的发展趋势（成语“一叶知秋”）。,One falling leaf tells that autumn has come to the world.,One falling leaf tells that autumn has come to the world,,From the Huainanzi: seeing one leaf fall tells you autumn has arrived everywhere — reading the big trend from a small sign.,,大老板开始取消团建了，一叶落而知天下秋，今年可能要裁员。,"一叶 yí yè：一片叶子 — one leaf
+落 luò：落下 — falls
+而 ér：就 — and so
+知 zhī：知道 — to know
+天下 tiānxià：全天下 — the whole world
+秋 qiū：秋天 — autumn
+直译：One leaf falls and you know it's autumn throughout the world.",,learning-notes list-2 topic::classics topic::wisdom,,,images/zh-phrase-0101.svg

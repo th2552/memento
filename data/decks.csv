@@ -1,9 +1,10 @@
-code,deck,language,tts_lang,reading_type,color,description
-zh-work,Chinese Words for Work,zh,zh-CN,pinyin,#2f6fde,工作中用到的中文词
-zh-slang,Chinese Slang,zh,zh-CN,pinyin,#e0573d,网络用语、口语、俚语
-zh-phrase,Chinese Phrases 俗语,zh,zh-CN,pinyin,#b5482b,成语、俗语、歇后语、诗句（需要逐字解释）
-zh-other,Chinese Other Words,zh,zh-CN,pinyin,#3d8f5f,其他中文词
-en-word,English Words,en,en-US,ipa,#6b4fd8,英文单词
-en-phrase,English Phrases,en,en-US,respelling,#8d3fb5,英文短语、典故、拉丁/法语表达
-ja-word,Japanese Words,ja,ja-JP,kana,#d6336c,日语单词和表达
-yue-word,Cantonese Words,yue,zh-HK,jyutping,#d08a12,粤语词和口语
+code,deck,kind,language,tts_lang,reading_type,color,tags,description,source_title,source_url,source_date
+zh-work,Chinese Words for Work,language,zh,zh-CN,pinyin,#2f6fde,language::chinese work,工作中用到的中文词,,,
+zh-slang,Chinese Slang,language,zh,zh-CN,pinyin,#e0573d,language::chinese slang,网络用语、口语、俚语,,,
+zh-phrase,Chinese Phrases 俗语,language,zh,zh-CN,pinyin,#b5482b,language::chinese idiom,成语、俗语、歇后语、诗句（需要逐字解释）,,,
+zh-other,Chinese Other Words,language,zh,zh-CN,pinyin,#3d8f5f,language::chinese,其他中文词,,,
+en-word,English Words,language,en,en-US,ipa,#6b4fd8,language::english,英文单词,,,
+en-phrase,English Phrases,language,en,en-US,respelling,#8d3fb5,language::english idiom,英文短语、典故、拉丁/法语表达,,,
+ja-word,Japanese Words,language,ja,ja-JP,kana,#d6336c,language::japanese,日语单词和表达,,,
+yue-word,Cantonese Words,language,yue,zh-HK,jyutping,#d08a12,language::cantonese,粤语词和口语,,,
+tech-sd-keytech,Key Technologies,knowledge,en,en-US,,#0f766e,tech::system-design interview,系统设计常用核心组件：数据库、对象存储、搜索、API 网关、负载均衡、队列、流、分布式锁、缓存、CDN,Hello Interview — System Design in a Hurry: Key Technologies,https://www.hellointerview.com/learn/system-design/in-a-hurry/key-technologies,2026-12-02

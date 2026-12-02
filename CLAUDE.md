@@ -1,26 +1,58 @@
 # CLAUDE.md — Flashcard repo guide
 
-This repo is a static flashcard web app (GitHub Pages) plus the **source data** for every card.
-When asked to add, fix or import cards, follow the rules below exactly, then run `python3 scripts/validate.py`.
+This repo is a static flashcard web app (GitHub Pages) plus the **source data** for every deck.
+There are **two kinds of deck, each with its own template**. Decide which one you are working on first:
+
+| kind | what it is | template | how cards are made |
+|---|---|---|---|
+| `language` | vocabulary she is learning: Chinese, English, Japanese, Cantonese words, slang, idioms | **Vocab template** (below) | from her word lists / Anki, by hand following the rules below |
+| `knowledge` | anything else: tech, system design, interview prep, articles, docs | **Knowledge template** (below) — bilingual EN/中文 knowledge points + quiz questions | with the `learn-from-content` skill (`.claude/skills/learn-from-content/`) |
+
+Never mix them: a vocabulary word never goes into a knowledge deck, and the learn-from-content skill is never used for vocabulary.
+After any change run `python3 scripts/validate.py` (must report 0 errors).
 
 ## Layout
 
 ```
-data/cards.csv         ← source of truth: one row per card (plain text, UTF-8, RFC 4180 CSV)
-data/decks.csv         ← deck list: code, name, language, TTS voice, reading type, colour
-data/image_specs.csv   ← memory-picture recipe per card: id, emoji, caption
-images/<id>.svg        ← generated memory picture for each card (path stored in cards.csv `image`)
-scripts/make_images.py ← draws images/<id>.svg from image_specs.csv  (--missing = only new ones)
-scripts/anki_to_csv.py ← appends cards from an Anki "Notes in Plain Text" export
-scripts/validate.py    ← checks cards.csv against the rules below
-index.html, css/, js/  ← the app (no build step; loads data/*.csv at runtime)
+data/decks.csv              ← deck index: code, name, kind, language, TTS voice, colour, tags (→ folders), source
+data/folders.csv            ← display names (中文 / English) and order for hierarchical folder tags
+data/daily.json             ← default new cards per day for each second-level folder (学习全部 can override for today)
+data/cards/<code>.csv       ← one file per deck: vocab cards (language) or knowledge points (knowledge)
+data/questions/<code>.csv   ← quiz questions, knowledge decks only (1–3 per knowledge point)
+data/image_specs.csv        ← memory-picture recipe per vocab card: id, emoji, caption
+images/<id>.svg             ← generated memory pictures (vocab cards)
+scripts/validate.py         ← checks everything against this file
+scripts/make_images.py      ← draws images/<id>.svg from image_specs.csv (--missing = only new ones)
+scripts/anki_to_csv.py      ← appends vocab cards from an Anki "Notes in Plain Text" export
+.claude/skills/learn-from-content/  ← skill that turns an article/doc/URL into a knowledge deck
+index.html, css/, js/       ← the app (no build step; loads data/ at runtime)
 ```
 
-Settings and learning progress (spaced-repetition state, daily check-ins, achievements) are **not** in the repo:
-they live in each browser's localStorage, per device. They move between devices only through the app's
-export / import of a progress JSON file (Settings → 学习进度).
+## Daily new cards (data/daily.json)
 
-## Decks
+`{"default": 10, "folders": {"<second-level folder tag>": <whole number ≥ 0>, …}}` — how many **new** cards per study day each **second-level folder** may introduce, shared by all decks in it (e.g. `language::chinese` covers zh-work, zh-slang, zh-phrase, zh-other; the decks take turns). A deck counts toward the folder of its first folder tag, cut to two levels (`tech::ai::integration` → `tech::ai`). `0` pauses a folder; folders not listed use `default`; due reviews are never capped. When a deck adds a new second-level folder, add its row here. The validator checks the tags and numbers.
+These are the defaults: 学习全部 opens a sheet where she can change the numbers **for today only** (saved in that day's progress log as `newOverride`); 设置 › 每天新卡 shows the values.
+
+Settings and learning progress (spaced-repetition state, check-ins, achievements) are **not** in the repo:
+they live in each browser's localStorage and move between devices only through the app's progress JSON export/import.
+
+## Decks, folders and tags (data/decks.csv, data/folders.csv)
+
+`decks.csv` columns: `code,deck,kind,language,tts_lang,reading_type,color,tags,description,source_title,source_url,source_date`
+
+- `code`: kebab-case, unique, never renamed (card ids start with it). Knowledge decks: `<area>-<topic>-<short>`, e.g. `tech-sd-keytech`.
+- `tags`: space-separated.
+  - **Folder tags** contain `::` and build the folder tree: `language::chinese` → 语言 › 中文, `tech::system-design` → 技术 › 系统设计. A deck with two folder tags shows up in both folders.
+  - **Flat tags** (no `::`, e.g. `interview`, `work`, `slang`) are filter chips only.
+  - Every prefix of a folder tag needs a row in `folders.csv` (`tag,name_zh,name_en,order`). Folder names are shown in Chinese; tags stay English kebab-case.
+  - Don't create a sub-folder that will only ever hold one deck unless she asks — the app already collapses single-folder chains into one row (e.g. 技术 › AI › 集成 when 技术 › AI holds nothing else), so deep tags are fine, but prefer reusing existing folders.
+- `source_title`, `source_url`, `source_date`: required for knowledge decks (the original article / file / URL); empty for language decks.
+
+Current folders: 语言 › 中文 / 英文 / 日语 / 粤语 (`language::chinese|english|japanese|cantonese`); 技术 › 系统设计 (`tech::system-design`).
+
+---
+
+## Vocab template (kind = language)
 
 | code | deck (exact name) | language | reading field holds |
 |---|---|---|---|
@@ -33,93 +65,102 @@ export / import of a progress JSON file (Settings → 学习进度).
 | ja-word | Japanese Words | ja | hiragana/katakana reading |
 | yue-word | Cantonese Words | yue | Jyutping with tone numbers |
 
-A new deck needs a row in `data/decks.csv` first.
+### data/cards/<code>.csv columns (plain text, no HTML; real newlines inside quoted fields for line breaks)
 
-## cards.csv columns (all plain text — no HTML; use a real newline inside a quoted field for line breaks)
+`id,deck,front,answer,reading,pronunciation,meaning,english,gloss,chinese,explanation,my_example,example,breakdown,my_note,tags,distractors,source,image`
 
 | column | meaning |
 |---|---|
 | id | `<deck code>-<4-digit number>`, e.g. `zh-work-0042`. Never renumber or reuse ids (progress is keyed on them). Next id = highest number in that deck + 1. |
 | deck | exact deck name from decks.csv |
-| front | the word / phrase exactly as it should be learned (correct form — fix the user's typos silently, **no "注意" notes**). If she asked "what is X in Chinese", the front is the Chinese term, not "X 的中文". |
-| answer | **what she must type in the reverse test** (shown the meaning, type the word). `\|`-separated accepted forms. See "Quiz fields" below. |
-| reading | pronunciation in the deck's reading system (see table above) |
-| pronunciation | pronunciation guide: English → respelling with the stressed syllable in CAPS (`OH-dee-us`); Japanese → Hepburn romaji with macrons (`zetsubōteki`); Chinese/Cantonese → leave empty (the app derives tone hints from the reading) |
-| meaning | definition **in the card's own language** (释义 in Chinese for zh & yue, 意味 in Japanese for ja, English for en) |
+| front | the word / phrase exactly as it should be learned (correct form — fix her typos silently, **no "注意" notes**). If she asked "what is X in Chinese", the front is the Chinese term, not "X 的中文". |
+| answer | what she types in the reverse test, `\|`-separated accepted forms (see Quiz fields) |
+| reading | pronunciation in the deck's reading system |
+| pronunciation | English → respelling with the stressed syllable in CAPS (`OH-dee-us`); Japanese → Hepburn romaji with macrons; Chinese/Cantonese → empty (the app derives tone hints) |
+| meaning | definition in the card's own language (释义 in Chinese for zh & yue, 意味 for ja, English for en) |
 | english | English translation (all non-English cards) |
-| gloss | **short answer for multiple choice** (≤ ~60 chars, no trailing period): the English translation for zh / yue / ja cards, the core English definition for en cards. Must not contain the word itself. |
+| gloss | short answer for multiple choice (≤ ~60 chars, no trailing period); must not contain the word itself |
 | chinese | 中文 translation (Japanese cards; optional elsewhere) |
-| explanation | **English explanation** — a fuller English explanation of the meaning/usage (required for every Chinese card) |
-| my_example | the user's own example sentence(s) from her notes, if she gave one |
-| example | an example sentence written by Claude (always include one, even when my_example exists) |
+| explanation | English explanation (required for every Chinese card) |
+| my_example | her own example sentence(s), if she gave one |
+| example | an example sentence written by Claude (always include one) |
 | breakdown | 逐字解释 for 俗语/idioms/poetry: one line per character `字 pīnyīn：中文意思 — English`, last line `直译：…` |
-| my_note | the user's own romanisation / memory hint (e.g. her Cantonese spelling "Dap shui") |
-| distractors | optional `\|`-separated **wrong words** she could confuse with this one (near-synonyms, look-alikes, same-topic terms), used in "which word fits?" questions |
-| tags | space-separated: always `learning-notes`, the list tag (e.g. `list-2`, `work-terms-list`) and at least one `topic::<topic>` (e.g. `topic::deployment`, `topic::query`, `topic::emotion`) |
+| my_note | her own romanisation / memory hint (e.g. Cantonese "Dap shui") |
+| tags | `learning-notes`, the list tag (e.g. `list-2`) and ≥1 `topic::<topic>` |
+| distractors | optional `\|`-separated confusable wrong words for "which word fits?" questions |
+| source | where the word came from, if known (URL or title). Empty for her current word lists — there is no source for them. |
 | image | `images/<id>.svg` |
 
-### Required fields per deck (enforced by validate.py)
+Required per deck: **Chinese** front, reading, meaning, english, explanation, example, topic tag (zh-phrase also breakdown) · **English Words** front, /IPA/ reading, respelling, meaning, example · **English Phrases** front, meaning, example (+ pronunciation for foreign words) · **Japanese** front, kana, romaji, 意味, english, chinese, example · **Cantonese** front (Traditional, as written in HK), Jyutping, Mandarin 释义, english, written-Cantonese example, my_note. All: `answer` (unless a contrast card) and `gloss`.
 
-All decks: `answer` (unless the card is a contrast card, see below) and `gloss`.
+### Vocab quiz fields
 
-- **Chinese (zh-*)**: front, reading, meaning, english, explanation, example, ≥1 `topic::` tag. zh-phrase also needs breakdown.
-- **English Words**: front, reading (/IPA/), pronunciation (respelling), meaning, example.
-- **English Phrases**: front, meaning, example; pronunciation for foreign/tricky words (Latin, French, names).
-- **Japanese**: front, reading (kana), pronunciation (romaji), meaning (日本語), english, chinese, example.
-- **Cantonese**: front (Traditional characters as written in HK), reading (Jyutping), meaning (Mandarin 释义), english, example (in written Cantonese), my_note (her romanisation, if given).
+- **Typing**: the app shows gloss / meaning / chinese / examples with every form of the answer blanked (＿＿) and she types the word. `answer` = bare word(s), no brackets/notes/"……"; list variants: synonyms (`卷|内卷`), English pronoun variants, Japanese kanji **and** kana (`眩しい|まぶしい`), Cantonese Traditional **and** Simplified (`疊水|叠水`). Matching ignores case, spaces, hyphens, punctuation and accents. Write `example` so the answer appears in it literally.
+- **Contrast cards** (`架构 vs 组织 vs 机构`, `斜杠 / 反斜杠`) and patterns (`以……为单位`) have an empty `answer` → "which word fits?" with options; give them good `distractors`.
+- **Multiple choice**: four `gloss`es from the same deck (same `topic::` preferred), so glosses must be short and distinct.
 
-### Quiz fields (answer, gloss, distractors)
+### Rules when adding vocab from her notes
 
-The app's default study mode is a quiz, so every card must work as a question:
+1. Duplicates (same deck + front): don't add a row — append her example to `my_example`, keep Claude's `example`.
+2. Corrections: correct form in `front`, no correction notes.
+3. Accuracy: cross-check meanings, readings, tones with more than one source; if unverifiable, leave it out and list it for her.
+4. Every vocab card gets a memory picture: a row in `data/image_specs.csv` (2–4 emoji depicting the meaning/example + a ≤10-character Chinese caption), then `python3 scripts/make_images.py --missing`.
+5. Fill the quiz fields; run the validator.
 
-Study happens in rounds of two phases: **① 过一遍** — she sees each word and taps 我知道 (move on, nothing shown) or 不太熟 (the full card is shown); **② 测验** — 我知道 cards are tested by typing, 不太熟 cards by multiple choice and then typing; wrong answers go to the back of phase 2 until correct. The study mode can skip either phase (see App notes). So every card needs:
+Anki import: `python3 scripts/anki_to_csv.py export.txt [--dry-run]` appends to `data/cards/<code>.csv` and derives `answer`/`gloss` — review them, add image specs, validate.
 
-- **Typing (fill in the blank)**: the app shows `gloss`, `meaning`, `chinese`, `my_example` and `example` with every form of the answer replaced by ＿＿ (punctuation-insensitive), and she types the word.
-  - `answer` = the bare word(s) as she would type them: no brackets, notes, "……" or "XX". E.g. front `拿下（来）` → answer `拿下|拿下来`; front `合盖（电脑）` → `合盖`.
-  - List every acceptable variant: synonyms joined in the front with " / " (`卷|内卷`), English pronoun variants (`rest on one's laurels|rest on his laurels|…`), Japanese kanji **and** kana (`眩しい|まぶしい`), Cantonese Traditional **and** Simplified (`疊水|叠水`).
-  - Matching ignores case, spaces, hyphens, punctuation and accents, so don't list those variations. English answers also accept one typo (with her confirmation).
-  - **Contrast cards** (`架构 vs 组织 vs 机构`, `斜杠 / 反斜杠`, `请求 / 响应`) and patterns (`以……为单位`) have an empty `answer`: instead of typing, the app asks "which word fits?" with options. Give these cards good `distractors`.
-  - Write the `example` so the answer appears in it literally (that's what gets blanked into a cloze). `gloss` and `meaning` must not give the word away (no "X 就是 X" definitions).
-- **Multiple choice (word → meaning)**: four `gloss`es — this card's and three from the same deck, preferring the same `topic::`. So glosses must be short, distinct from each other and accurate on their own.
-- **"Which word fits?"**: four words — the front plus `distractors` and same-deck words, so `distractors` should be genuinely confusable words.
+---
 
-### Example rows
+## Knowledge template (kind = knowledge) — bilingual
 
-```csv
-id,deck,front,answer,reading,pronunciation,meaning,english,gloss,chinese,explanation,my_example,example,breakdown,my_note,tags,distractors,image
-zh-other-0021,Chinese Other Words,性价比,性价比,xìngjiàbǐ,,性能与价格之比。性价比高：花同样的钱得到更多。,value for money; cost-performance ratio,value for money; cost-performance ratio,,How much quality or performance you get for the price.,性价比很高。,这款笔记本性价比很高，五千块就能带动大部分游戏。,,,learning-notes list-2 topic::shopping,,images/zh-other-0021.svg
-en-word-0001,English Words,odious,odious,/ˈoʊdiəs/,OH-dee-us,extremely unpleasant; repugnant.,,extremely unpleasant; repugnant,,,,He found the task of firing his own friend odious.,,,learning-notes list-2 topic::character,,images/en-word-0001.svg
-yue-word-0001,Cantonese Words,疊水,疊水|叠水,daap6 seoi2,,有钱、手头宽裕，花钱大方。,flush with cash; well-off; free-spending,flush with cash; well-off; free-spending,,,,佢最近好疊水，成日請大家食飯。,,Dap shui (generous),learning-notes list-2 topic::money,,images/yue-word-0001.svg
-zh-work-0079,Chinese Words for Work,斜杠 / 反斜杠,,xiégàng / fǎnxiégàng,斜杠是 /，反斜杠是 \。,slash / backslash,slash / backslash,,"Slash (/) leans right, backslash (\) leans left.",,路径在 Windows 里用反斜杠，在 Linux 里用斜杠。,,,learning-notes topic::symbols,竖线|波浪号|下划线,images/zh-work-0079.svg
-```
+Made with the **learn-from-content** skill. Everything she reads is **bilingual, English + 简体中文, field by field**, and fill-in-the-blank accepts **either language**.
+A deck = several **knowledge points** (cards); each point has **1–3 quiz questions**. The spaced-repetition schedule is per point; each review asks the next question in rotation.
 
-## Rules when adding cards from the user's notes
+### data/cards/<code>.csv — knowledge points
 
-1. **Duplicates**: if `deck + front` already exists, do not add a new row — append her example to `my_example` (newline-separated) and keep Claude's `example`.
-2. **Corrections**: write the correct character/spelling in `front`; do not add correction notes.
-3. **Accuracy**: cross-check meanings, readings and tones with more than one source. If a word can't be verified (unknown slang, unclear romanisation), don't guess — leave it out and list it for the user.
-4. Every card needs a memory picture: add a row to `data/image_specs.csv` (`id,emoji,caption`) with 2–4 emoji that depict the meaning or the example sentence and a short Chinese caption (≤ 10 characters), then run `python3 scripts/make_images.py --missing`. To use a real picture instead, put the file in `images/` and point the card's `image` column at it (png/jpg/webp/svg all work).
-5. Fill the quiz fields (`answer`, `gloss`, optional `distractors`) as described above, and make sure the answer appears literally in `example`.
-6. Run `python3 scripts/validate.py` — it must report 0 errors before committing.
+`id,deck,title_en,title_zh,path_en,path_zh,keywords_en,keywords_zh,points_en,points_zh,explanation_en,explanation_zh,source,tags,image`
 
-## Importing from Anki
+| column | meaning |
+|---|---|
+| id | `<deck code>-0001`, next = highest + 1, never reused |
+| title_en / title_zh | the concept, e.g. `Indexes` / `索引` |
+| path_en / path_zh | topic › subtopic it belongs to (usually the source section), e.g. `Relational Databases` / `关系型数据库` |
+| keywords_en / keywords_zh | **2–5 cues shown on the front**, `\|`-separated, same count and order in both columns. **Max 3 English words / 8 汉字 each.** They hint at the content **but must never contain an answer** to this point's fill-blank or multiple-choice questions (validator checks). E.g. `Two data structures`, not `B-Tree or hash table`. |
+| points_en / points_zh | the key facts for the back, `\|`-separated, same count in both — fuller than the keywords |
+| explanation_en / explanation_zh | 1–3 sentences of context / why it matters |
+| source | only if this point comes from a different source than the deck's |
+| tags | ≥1 `topic::<topic>` (thematic, reused across sections) |
+| image | optional, normally empty |
 
-```
-python3 scripts/anki_to_csv.py ~/Downloads/export.txt --dry-run   # preview
-python3 scripts/anki_to_csv.py ~/Downloads/export.txt             # append to data/cards.csv
-```
-It also derives `answer` and `gloss` automatically — review them (brackets, contrast cards, Japanese kana / Cantonese Simplified variants) before committing. It understands the Anki Back-field layout used in her decks (`<b>reading</b><br><br><b>释义：</b>…<br><b>English：</b>…<br><b>你的例句：</b>…<br><b>例句：</b>…`) and the extra Anki fields "English Explanation" and "Character Breakdown". Afterwards add image specs and validate.
+### data/questions/<code>.csv — quiz questions
+
+`id,card_id,qtype,prompt_en,prompt_zh,answer,answer_zh,choices_en,choices_zh,hint_en,hint_zh,quote,quote_zh`
+
+| qtype | prompt | answer / answer_zh | choices |
+|---|---|---|---|
+| `fill_blank` | sentence with `___` in **both** prompts | accepted forms `\|`-separated: English in `answer`, Chinese in `answer_zh` — include common alternative translations (`哈希表\|散列表`), since either language counts | — |
+| `mcq` | question | `answer` = the correct `choices_en` item, `answer_zh` = the matching `choices_zh` item | `choices_en` / `choices_zh`, same count and order |
+| `true_false` | statement | `answer` = `true` or `false` | — |
+| `short_answer` | question | model answer in both | — (self-graded) |
+| `flashcard` | question / term | answer in both; optional `hint_en` / `hint_zh` | — (self-graded) |
+
+- `id`: `<deck code>-q001…`; `card_id` = the knowledge point it tests.
+- `quote`: proof for the answer. **Verbatim** text copied from the source when the source is her own notes/files or openly licensed — never paraphrased or translated; `quote_zh`: its Chinese translation, shown as 「译文（非原文）」. If the source is Chinese, `quote` stays Chinese and `quote_zh` holds the English translation.
+- **Copyrighted third-party sources** (published articles, courses, books, paid sites): don't copy their text into the repo (it is public). Put a section locator in `quote` — `§ <section heading as in the source>` — and its Chinese in `quote_zh` (`§ 负载均衡器`); the app shows it as 原文位置 next to the source link. Write `points`/`explanation` in your own words.
+- Keep technical terms that are normally left in English (Kafka, CDN, B-Tree, TTL, ADR) in English inside the Chinese text; use one consistent translation per term across the deck.
+
+### How the app uses them
+
+① 过一遍: front = path › title + keywords; 不太熟 shows the full back (points, explanation, source with quotes). ② 测验: 我知道 → the question in its own format; 不太熟 → for fill-blank / short-answer / flashcard questions first a "which answer fits?" choice, then the real question; mcq / true-false are asked directly. 双语 / EN / 中 toggle on every knowledge card.
+
+---
 
 ## App notes
 
-- Study modes (`settings.studyMode` in localStorage; picker on the deck list and in Settings):
-  - `both` — **过一遍 + 测验** (default): phase 1 then phase 2 as above.
-  - `quizOnly` — **只测验**: skips phase 1; studied cards → typing, new cards → multiple choice.
-  - `reviewOnly` — **只过一遍**: skips phase 2; 我知道 → 记得, 不太熟 → 忘了 (comes back soon).
-  Other settings: `roundSize` (cards per round, 0 = everything due), `newPerDay`, `dailyGoal`, `ttsRate`, `imageOnFront`; plus `deckFilters` (deck code → selected tags).
-  Ratings from a card's first test in phase 2: typed correctly → 记得 (or 太简单 → 简单); typed with a hint → 困难; "which word" correct → 记得; wrong → 忘了. **不太熟 cards (and brand-new cards in 只测验) always count as 忘了**, and after picking the right meaning they must also type the word correctly before they pass (a wrong typing answer sends them back to multiple choice). Retries don't change the schedule. Logic in `js/app.js` (study section) and `js/quiz.js`.
-- Spaced repetition: SM-2 variant (`js/srs.js`) — learning steps 1 min / 10 min, graduate to 1 day, Easy 4 days, ease 2.5 (min 1.3). A study day starts at 04:00.
-- Daily check-in: automatic when the daily goal is reached, or manual after ≥ 1 review. Streaks/achievements in `js/store.js` and `js/achievements.js`.
-- Tag filter: per deck on the deck list (🏷️), and in Browse.
-- Text-to-speech uses the device's voices (`tts_lang` in decks.csv; Cantonese = zh-HK).
-- Deploy: GitHub Pages from the `main` branch root. `.nojekyll` must stay. No build step.
+- Library (卡组库 tab): search decks (name, description, tags, folder, source), filter sheet (folders, flat tags, kind, status), folder tree from tags, list view. Per-deck card-tag filter (🏷️).
+- Study modes (`settings.studyMode`): `both` 过一遍 + 测验 (default), `quizOnly` 只测验 (new cards → multiple choice), `reviewOnly` 只过一遍 (我知道 → 记得, 不太熟 → 忘了). `roundSize` = cards per round: phase 1 for those N cards, then phase 2 for the same N, then the next N (0 = the whole day's cards in one round).
+- Ratings from a card's first test in phase 2: typed correctly → 记得 (太简单 → 简单); typed with a hint → 困难; choice / true-false / self-graded correct → 记得; wrong → 忘了. 不太熟 cards always count as 忘了 and must pass the real question before they leave the round. Retries don't change the schedule. Logic: `js/app.js` (study + knowledge sections), `js/quiz.js` (vocab), `js/knowledge.js` (knowledge).
+- Spaced repetition: SM-2 variant (`js/srs.js`) — learning steps 1 / 10 min, graduate 1 day, Easy 4 days, ease 2.5 (min 1.3). A study day starts at 04:00.
+- Check-in, streaks, achievements: `js/store.js`, `js/achievements.js`.
+- Text-to-speech: device voices (`tts_lang` in decks.csv; Cantonese = zh-HK).
+- Deploy: GitHub Pages from `main` root. `.nojekyll` must stay. No build step.

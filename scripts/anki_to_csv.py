@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
-"""Convert an Anki "Notes in Plain Text" export into rows of data/cards.csv.
+"""Convert an Anki "Notes in Plain Text" export into vocab cards in data/cards/<deck code>.csv.
 
 Export from Anki desktop: File → Export → "Notes in Plain Text (.txt)" with
 "Include HTML and media references", "Include deck name" and "Include tags" ticked.
 
 Usage:
-  python3 scripts/anki_to_csv.py export.txt            # append new cards to data/cards.csv
+  python3 scripts/anki_to_csv.py export.txt            # append new cards to data/cards/<code>.csv
   python3 scripts/anki_to_csv.py export.txt --dry-run  # only print what would be added
 
-Cards already in cards.csv (same deck + front) are skipped. New cards get the next
+Cards already in their deck file (same front) are skipped. Only language decks are handled. New cards get the next
 sequential id in their deck (e.g. zh-work-0042) and image path images/<id>.svg —
 add a matching row to data/image_specs.csv and run scripts/make_images.py.
 """
@@ -16,7 +16,7 @@ import csv, html, io, os, re, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 COLS = ["id", "deck", "front", "answer", "reading", "pronunciation", "meaning", "english", "gloss", "chinese",
-        "explanation", "my_example", "example", "breakdown", "my_note", "tags", "distractors", "image"]
+        "explanation", "my_example", "example", "breakdown", "my_note", "tags", "distractors", "source", "image"]
 LABELS = {"释义": "meaning", "意味": "meaning", "meaning": "meaning", "english": "english", "中文": "chinese",
           "你的例句": "my_example", "例句": "example", "例文": "example", "example": "example",
           "你的记法": "my_note", "备注": "my_note"}
@@ -87,8 +87,10 @@ def main():
     special = {c for c in (deck_c, tags_c, col("guid"), col("notetype")) if c >= 0}
 
     decks = {r["deck"]: r for r in csv.DictReader(open(f"{ROOT}/data/decks.csv", encoding="utf-8"))}
-    path = f"{ROOT}/data/cards.csv"
-    existing = list(csv.DictReader(open(path, encoding="utf-8")))
+    existing = []
+    for code in {d["code"] for d in decks.values() if d.get("kind", "language") == "language"}:
+        p = f"{ROOT}/data/cards/{code}.csv"
+        if os.path.exists(p): existing += list(csv.DictReader(open(p, encoding="utf-8")))
     seen = {(r["deck"], r["front"]) for r in existing}
     nxt = {}
     for r in existing:
@@ -103,7 +105,8 @@ def main():
         deck = r[deck_c].split("::")[-1].strip() if deck_c >= 0 else "Imported"
         if not front: continue
         if (deck, front) in seen: skipped += 1; continue
-        if deck not in decks: print(f"! unknown deck '{deck}' — add it to data/decks.csv first", file=sys.stderr); continue
+        if deck not in decks or decks[deck].get("kind", "language") != "language":
+            print(f"! '{deck}' is not a language deck in data/decks.csv — add it first", file=sys.stderr); continue
         card = dict.fromkeys(COLS, "")
         card.update(parse_back(f[1]))
         card.update(front=front, deck=deck, explanation=multi(f[2]), breakdown=multi(f[3]),
@@ -119,13 +122,20 @@ def main():
         card["answer"], card["gloss"] = derive_answer(card), derive_gloss(card)
         seen.add((deck, front)); new.append(card)
 
-    print(f"new: {len(new)}  skipped (already in cards.csv): {skipped}")
+    print(f"new: {len(new)}  skipped (already in the deck): {skipped}")
     if dry:
         for c in new[:20]: print(c["id"], c["front"], "|", c["reading"], "|", c["meaning"][:40])
         return
-    with open(path, "a", encoding="utf-8", newline="") as fh:
-        csv.DictWriter(fh, fieldnames=COLS, lineterminator="\n").writerows(new)
-    print(f"appended to {path}. Next: add emoji specs for these ids to data/image_specs.csv, run scripts/make_images.py, then review answer/gloss/distractors (see CLAUDE.md) and run scripts/validate.py")
+    by_code = {}
+    for c in new: by_code.setdefault(decks[c["deck"]]["code"], []).append(c)
+    for code, rows in by_code.items():
+        path = f"{ROOT}/data/cards/{code}.csv"
+        fresh = not os.path.exists(path)
+        with open(path, "a", encoding="utf-8", newline="") as fh:
+            w = csv.DictWriter(fh, fieldnames=COLS, lineterminator="\n")
+            if fresh: w.writeheader()
+            w.writerows(rows)
+    print(f"appended to data/cards/<code>.csv. Next: add emoji specs for these ids to data/image_specs.csv, run scripts/make_images.py, then review answer/gloss/distractors (see CLAUDE.md) and run scripts/validate.py")
 
 if __name__ == "__main__":
     main()

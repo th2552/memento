@@ -3,7 +3,7 @@
 
 Each spec row: id, emoji, caption. The picture is an emoji "scene" plus a short
 caption linking it to the meaning or example sentence. Output: images/<id>.svg.
-Only cards whose image path in data/cards.csv points to images/<id>.svg are drawn;
+Only vocab cards (data/cards/*.csv of language decks) are drawn;
 existing files are overwritten (pass --missing to only draw new ones).
 
 Usage:  python3 scripts/make_images.py [--missing]
@@ -14,7 +14,11 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 only_missing = "--missing" in sys.argv
 
 decks = {r["code"]: r for r in csv.DictReader(open(f"{ROOT}/data/decks.csv", encoding="utf-8"))}
-cards = {r["id"]: r for r in csv.DictReader(open(f"{ROOT}/data/cards.csv", encoding="utf-8"))}
+cards = {}
+for d in decks.values():
+    p = f"{ROOT}/data/cards/{d['code']}.csv"
+    if d.get("kind", "language") == "language" and os.path.exists(p):
+        cards.update({r["id"]: r for r in csv.DictReader(open(p, encoding="utf-8"))})
 specs = list(csv.DictReader(open(f"{ROOT}/data/image_specs.csv", encoding="utf-8")))
 
 def deck_color(card_id):
@@ -47,7 +51,7 @@ made = 0
 for s in specs:
     card = cards.get(s["id"])
     if not card:
-        print(f"skip {s['id']}: not in cards.csv", file=sys.stderr)
+        print(f"skip {s['id']}: not a vocab card", file=sys.stderr)
         continue
     path = os.path.join(ROOT, card["image"] or f"images/{s['id']}.svg")
     if only_missing and os.path.exists(path):

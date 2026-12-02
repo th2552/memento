@@ -1,0 +1,8 @@
+tag,name_zh,name_en,order
+language,语言,Languages,1
+language::chinese,中文,Chinese,1
+language::english,英文,English,2
+language::japanese,日语,Japanese,3
+language::cantonese,粤语,Cantonese,4
+tech,技术,Tech,2
+tech::system-design,系统设计,System Design,1

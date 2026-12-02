@@ -5,9 +5,10 @@ import { toneHints, stressHint, speak, canSpeak } from "./pronounce.js";
 import { CARD_COLS, detectAndParse } from "./importers.js";
 import { ACHIEVEMENTS } from "./achievements.js";
 import { normalize, checkTyped, maskText, meaningOptions, wordOptions, hintFor, canType, glossOf, deriveAnswer } from "./quiz.js";
+import { bi, list, langToggle, pickQuestion, answerForms, knowledgeFront, knowledgeBack, questionView, recognitionOptions, searchText, sourceOf } from "./knowledge.js";
 
 // ---------- state ----------
-let decks = [], cards = [], byId = new Map();
+let decks = [], cards = [], byId = new Map(), folderNames = new Map();
 let tab = "decks";
 let session = null;          // active study session
 const $ = sel => document.querySelector(sel);
@@ -16,18 +17,29 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": 
 const nl = s => esc(s).replace(/\n/g, "<br>");
 const tagsOf = c => (c.tags || "").split(/\s+/).filter(Boolean);
 const deckByName = name => decks.find(d => d.deck === name);
-const deckOf = c => deckByName(c.deck) || { code: "custom", deck: c.deck, tts_lang: "en-US", reading_type: "", color: "#555" };
+const deckOf = c => deckByName(c.deck) || { code: "custom", deck: c.deck, kind: "language", tts_lang: "en-US", reading_type: "", color: "#555" };
+const isK = c => c?.kind === "knowledge";
+const K_POINT_COLS = ["id", "deck", "title_en", "title_zh", "path_en", "path_zh", "keywords_en", "keywords_zh", "points_en", "points_zh", "explanation_en", "explanation_zh", "source", "tags", "image"];
+const K_QUESTION_COLS = ["id", "card_id", "qtype", "prompt_en", "prompt_zh", "answer", "answer_zh", "choices_en", "choices_zh", "hint_en", "hint_zh", "quote", "quote_zh"];
+const KL = () => S().kLang || "both";
 const S = () => store.data.settings;
 
 // ---------- boot ----------
 async function boot() {
   store.load();
-  const [deckText, cardText] = await Promise.all([
-    fetch("data/decks.csv", { cache: "no-cache" }).then(r => r.text()),
-    fetch("data/cards.csv", { cache: "no-cache" }).then(r => r.text()),
-  ]);
+  const get = path => fetch(path, { cache: "no-cache" }).then(r => r.ok ? r.text() : "");
+  const [deckText, folderText, dailyText] = await Promise.all([get("data/decks.csv"), get("data/folders.csv"), get("data/daily.json")]);
+  try { const j = JSON.parse(dailyText); daily = { default: Number.isInteger(j.default) ? Math.max(0, j.default) : 10, folders: j.folders || {} }; } catch { /* keep defaults */ }
   decks = parseCSV(deckText);
-  rebuildCards(parseCSV(cardText));
+  folderNames = new Map(parseCSV(folderText).map(f => [f.tag, f]));
+  // one card file per deck; knowledge decks also have a questions file
+  const loaded = await Promise.all(decks.map(async d => {
+    const rows = parseCSV(await get(`data/cards/${d.code}.csv`));
+    if (d.kind !== "knowledge") return rows.map(c => ({ ...c, kind: "language" }));
+    const qs = parseCSV(await get(`data/questions/${d.code}.csv`));
+    return rows.map(c => ({ ...c, kind: "knowledge", front: c.title_en, questions: qs.filter(q => q.card_id === c.id) }));
+  }));
+  rebuildCards(loaded.flat());
   document.querySelectorAll(".tabbar button").forEach(b => b.addEventListener("click", () => go(b.dataset.tab)));
   $("#modal .modal-close").addEventListener("click", closeModal);
   $("#modal").addEventListener("click", e => { if (e.target.id === "modal") closeModal(); });
@@ -45,7 +57,8 @@ function rebuildCards(fromRepo) {
   const extra = store.data.customCards.filter(c => !ids.has(c.id) && !keys.has(c.deck + "|" + c.front));
   cards = [...repoCards, ...extra];
   byId = new Map(cards.map(c => [c.id, c]));
-  for (const c of extra) if (!deckByName(c.deck)) decks.push({ code: "custom-" + decks.length, deck: c.deck, language: "", tts_lang: "en-US", reading_type: "", color: "#64748b", description: "导入的卡组" });
+  for (const c of extra) c.kind = "language";
+  for (const c of extra) if (!deckByName(c.deck)) decks.push({ code: "custom-" + decks.length, deck: c.deck, kind: "language", language: "", tts_lang: "en-US", reading_type: "", color: "#64748b", tags: "imported", description: "导入的卡组" });
 }
 
 function go(t) {
@@ -57,15 +70,38 @@ function go(t) {
 
 // ---------- scheduling helpers ----------
 const st = id => store.data.srs[id];
+// deckCode: one code, an array of codes, or null for every deck
+const inScope = (c, deckCode) => !deckCode || (Array.isArray(deckCode) ? deckCode.includes(deckOf(c).code) : deckOf(c).code === deckCode);
 function scopeCards(deckCode, tags) {
-  return cards.filter(c => (!deckCode || deckOf(c).code === deckCode) &&
-    (!tags?.length || tagsOf(c).some(t => tags.includes(t))));
+  return cards.filter(c => inScope(c, deckCode) && (!tags?.length || tagsOf(c).some(t => tags.includes(t))));
 }
-function newDoneToday(deckCode) {
-  const d = store.today().decks || {};
-  return deckCode ? (d[deckCode]?.newCards || 0) : Object.values(d).reduce((a, x) => a + (x.newCards || 0), 0);
+// Daily new-card quota per second-level folder (语言 › 中文, 技术 › 系统设计 …), hard-coded in data/daily.json.
+// 学习全部 lets her override the numbers for today (saved in today's log as newOverride).
+let daily = { default: 10, folders: {} };
+const quotaKey = d => { const t = (d.tags || "").split(/\s+/).find(x => x.includes("::")); return t ? t.split("::").slice(0, 2).join("::") : ""; };
+const quotaDefault = k => Number.isInteger(daily.folders[k]) ? Math.max(0, daily.folders[k]) : daily.default;
+const quotaOverride = () => store.today().newOverride || {};
+const quotaOf = k => Number.isInteger(quotaOverride()[k]) ? Math.max(0, quotaOverride()[k]) : quotaDefault(k);
+const newDoneFolder = k => decks.filter(d => quotaKey(d) === k).reduce((a, d) => a + (store.today().decks?.[d.code]?.newCards || 0), 0);
+const newLeftFolder = k => Math.max(0, quotaOf(k) - newDoneFolder(k));
+const quotaLabel = k => k ? folderPath(k) : "未归类";
+function interleave(arrs) {
+  const out = [];
+  for (let i = 0; arrs.some(a => i < a.length); i++) for (const a of arrs) if (i < a.length) out.push(a[i]);
+  return out;
 }
-function counts(list, deckCode) {
+// Today's new cards from a card list: each folder gives up to its remaining quota, decks inside a folder take turns.
+function newPlan(list) {
+  const byFolder = new Map();
+  for (const c of list) {
+    const s = st(c.id); if (s && s.status !== "new") continue;
+    const d = deckOf(c), k = quotaKey(d);
+    const f = byFolder.get(k) || byFolder.set(k, new Map()).get(k);
+    (f.get(d.code) || f.set(d.code, []).get(d.code)).push(c.id);
+  }
+  return interleave([...byFolder].map(([k, f]) => interleave([...f.values()]).slice(0, newLeftFolder(k))));
+}
+function counts(list) {
   const now = Date.now(), end = dayStart() + DAY;
   let due = 0, learning = 0, fresh = 0;
   for (const c of list) {
@@ -74,21 +110,18 @@ function counts(list, deckCode) {
     else if (s.status === "review") { if (s.due < end) due++; }
     else if (s.due <= now + LEARN_AHEAD) learning++;
   }
-  const limit = deckCode ? S().newPerDay : S().newPerDay * Math.max(1, decks.length);
-  const newAvail = Math.max(0, Math.min(fresh, limit - newDoneToday(deckCode)));
-  return { due, learning, fresh, newAvail, total: list.length };
+  return { due, learning, fresh, newAvail: newPlan(list).length, total: list.length };
 }
+// cards for a set of decks, each with its own saved card-tag filter
+const scopeDecks = codes => codes.flatMap(k => scopeCards(k, store.data.deckFilters[k] || []));
+// deckCode: one code (uses `tags`), an array of codes or null = every deck (each uses its own saved card-tag filter)
 function buildQueue(deckCode, tags) {
-  const list = scopeCards(deckCode, tags), end = dayStart() + DAY;
-  const review = [], fresh = [];
-  for (const c of list) {
-    const s = st(c.id);
-    if (!s || s.status === "new") fresh.push(c.id);
-    else if (s.status === "review" && s.due < end) review.push(c.id);
-  }
+  const list = typeof deckCode === "string" ? scopeCards(deckCode, tags) : scopeDecks(deckCode || decks.map(d => d.code));
+  const end = dayStart() + DAY;
+  const review = [];
+  for (const c of list) { const s = st(c.id); if (s && s.status === "review" && s.due < end) review.push(c.id); }
   shuffle(review);
-  const { newAvail } = counts(list, deckCode);
-  return { list: list.map(c => c.id), queue: [...review, ...fresh.slice(0, newAvail)] };
+  return { list: list.map(c => c.id), queue: [...review, ...newPlan(list)] };
 }
 function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 
@@ -104,55 +137,243 @@ function nextCardId(skip = new Set()) {
   return ahead[0] || null;
 }
 
-// ---------- decks view ----------
+// ---------- library (卡组库): search, folders from hierarchical deck tags, filters ----------
+const lib = () => (store.data.library ||= { view: "folders", folders: [], tags: [], kind: "", status: [], collapsed: [] });
+let libQuery = "";
+const deckTags = d => (d.tags || "").split(/\s+/).filter(Boolean);
+const folderTagsOf = d => deckTags(d).filter(t => t.includes("::") || folderNames.has(t));
+const flatTagsOf = d => deckTags(d).filter(t => !t.includes("::") && !folderNames.has(t));
+const prefixes = tag => tag.split("::").map((_, i, a) => a.slice(0, i + 1).join("::"));
+const folderLabel = tag => folderNames.get(tag)?.name_zh || tag.split("::").pop();
+const folderPath = tag => prefixes(tag).map(folderLabel).join(" › ");
+const folderOrder = tag => +(folderNames.get(tag)?.order || 99);
+
+function deckStats(d) {
+  const sel = store.data.deckFilters[d.code] || [];
+  const c = counts(scopeCards(d.code, sel));
+  const total = scopeCards(d.code).length;
+  const learned = scopeCards(d.code).filter(x => bucket(st(x.id)) !== "new").length;
+  return { due: c.due + c.learning, newAvail: c.newAvail, total, done: total > 0 && learned === total };
+}
+function deckMatches(d, q) {
+  const L = lib(), stats = deckStats(d);
+  if (L.kind && d.kind !== L.kind) return false;
+  if (L.folders.length && !folderTagsOf(d).some(t => L.folders.some(f => t === f || t.startsWith(f + "::")))) return false;
+  if (L.tags.length && !flatTagsOf(d).some(t => L.tags.includes(t))) return false;
+  for (const s of L.status) {
+    if (s === "due" && !stats.due) return false;
+    if (s === "new" && !stats.newAvail) return false;
+    if (s === "source" && !(d.source_title || d.source_url)) return false;
+    if (s === "done" && !stats.done) return false;
+  }
+  if (q) {
+    const hay = [d.deck, d.description, d.tags, d.source_title, d.source_url, ...folderTagsOf(d).map(t => folderPath(t) + " " + prefixes(t).map(p => folderNames.get(p)?.name_en || "").join(" "))].join(" ").toLowerCase();
+    if (!q.toLowerCase().split(/\s+/).every(w => hay.includes(w))) return false;
+  }
+  return true;
+}
+const filterCount = () => { const L = lib(); return L.folders.length + L.tags.length + (L.kind ? 1 : 0) + L.status.length; };
+const hl = (text, q) => {
+  const t = esc(text);
+  if (!q) return t;
+  const words = q.trim().split(/\s+/).filter(Boolean).map(w => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+  return words.length ? t.replace(new RegExp(`(${words.join("|")})`, "gi"), "<mark>$1</mark>") : t;
+};
+
+function deckRow(d, { indent = 0, showPath = false, q = "" } = {}) {
+  const s = deckStats(d), sel = store.data.deckFilters[d.code] || [];
+  const unit = d.kind === "knowledge" ? "个知识点" : "张";
+  const src = d.kind === "knowledge" && (d.source_url || d.source_title)
+    ? " · " + esc(/^https?:/.test(d.source_url) ? new URL(d.source_url).hostname.replace(/^www\./, "") : "本地笔记") : "";
+  const path = showPath ? folderTagsOf(d).map(folderPath).join("；") : "";
+  return `<div class="deck-row" style="--deck:${d.color};--indent:${indent}px">
+      <button class="deck-open" data-study="${d.code}">
+        <span class="deck-bar"></span>
+        <span class="deck-text">
+          ${path ? `<span class="deck-path">${hl(path, q)}</span>` : ""}
+          <span class="deck-name">${hl(d.deck, q)}</span>
+          <span class="deck-sub">${s.total} ${unit}${src}${sel.length ? ` · 只学 ${sel.length} 个标签` : ""}</span>
+        </span>
+        <span class="deck-nums">${s.due ? `<b class="c-due" title="今天到期">${s.due}</b>` : ""}${s.newAvail ? `<b class="c-new" title="今天可学的新卡">${s.newAvail}</b>` : ""}</span>
+      </button>
+      <button class="icon-btn sm" data-filter="${d.code}" aria-label="按卡片标签筛选 ${esc(d.deck)}" ${s.total ? "" : "disabled"}>🏷️</button>
+    </div>`;
+}
+
+function buildTree(list) {
+  const nodes = new Map();
+  const node = tag => nodes.get(tag) || (nodes.set(tag, { tag, children: new Set(), decks: [] }), nodes.get(tag));
+  for (const d of list) for (const t of folderTagsOf(d)) {
+    const ps = prefixes(t);
+    ps.forEach((p, i) => { node(p); if (i) node(ps[i - 1]).children.add(p); });
+    node(t).decks.push(d);
+  }
+  const roots = [...nodes.keys()].filter(t => !t.includes("::"));
+  const unfiled = list.filter(d => !folderTagsOf(d).length);
+  return { nodes, roots, unfiled };
+}
+function treeDecks(nodes, tag, acc = new Set()) {
+  const n = nodes.get(tag); n.decks.forEach(d => acc.add(d)); n.children.forEach(c => treeDecks(nodes, c, acc)); return acc;
+}
+function renderNode(nodes, tag, depth) {
+  // merge single-folder chains (技术 › AI › 集成 shown as one row when nothing else is in between)
+  let n = nodes.get(tag); const labels = [folderLabel(tag)];
+  while (depth > 0 && n.decks.length === 0 && n.children.size === 1) { n = nodes.get([...n.children][0]); labels.push(folderLabel(n.tag)); }
+  const all = [...treeDecks(nodes, n.tag)];
+  const due = all.reduce((a, d) => a + deckStats(d).due, 0);
+  const closed = lib().collapsed.includes(n.tag);
+  const kids = [...n.children].sort((a, b) => folderOrder(a) - folderOrder(b) || folderLabel(a).localeCompare(folderLabel(b)));
+  return `<div class="folder ${depth ? "sub" : "top"}">
+      <button class="folder-head" data-fold="${esc(n.tag)}" aria-expanded="${!closed}" style="--indent:${depth * 22}px">
+        <span class="chev">${closed ? "▸" : "▾"}</span>
+        <svg class="folder-ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="2" aria-hidden="true"><path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z"></path></svg>
+        <span class="folder-name">${labels.map(esc).join(' <span class="muted">›</span> ')}</span>
+        <span class="folder-meta">${all.length} 组${due ? ` · ${due} 到期` : ""}</span>
+      </button>
+      ${closed ? "" : kids.map(k => renderNode(nodes, k, depth + 1)).join("") + n.decks.map(d => deckRow(d, { indent: depth * 22 + 22 })).join("")}
+    </div>`;
+}
+
 function renderDecks() {
-  $("#title").textContent = "词卡";
-  const all = counts(cards, null);
-  const today = store.today();
-  const goal = S().dailyGoal;
-  let html = `
+  $("#title").textContent = "卡组库";
+  const L = lib(), q = libQuery.trim();
+  const shown = decks.filter(d => deckMatches(d, q));
+  const today = store.today(), goal = S().dailyGoal;
+  const heroC = counts(scopeDecks(shown.map(d => d.code)));
+  const allDue = heroC.due + heroC.learning + heroC.newAvail;
+  const roots = [...new Set(decks.flatMap(d => folderTagsOf(d).map(t => t.split("::")[0])))].sort((a, b) => folderOrder(a) - folderOrder(b));
+  const flat = [...new Set(decks.flatMap(flatTagsOf))].sort();
+  const chip = (kind, val, label) => {
+    const on = kind === "status" ? L.status.includes(val) : kind === "folder" ? L.folders.includes(val) : L.tags.includes(val);
+    return `<button class="chip ${on ? "on" : ""}" data-quick="${kind}:${esc(val)}">${esc(label)}</button>`;
+  };
+  let body;
+  if (q) {
+    const folderHits = [...folderNames.keys()].filter(t => (folderPath(t) + " " + (folderNames.get(t)?.name_en || "")).toLowerCase().includes(q.toLowerCase()));
+    body = `<p class="muted small">卡组 · ${shown.length} 个结果</p>
+      <div class="deck-group">${shown.map(d => deckRow(d, { showPath: true, q })).join("") || `<p class="muted small pad">没有匹配的卡组</p>`}</div>
+      ${folderHits.length ? `<p class="muted small">文件夹 · ${folderHits.length} 个结果</p><div class="deck-group">${folderHits.map(t => `<button class="folder-hit" data-gofolder="${esc(t)}">📁 ${hl(folderPath(t), q)}</button>`).join("")}</div>` : ""}
+      <p class="muted small pad">搜索范围：卡组名、描述、标签、文件夹、来源。想找某个词，到「浏览」页搜卡片内容。</p>`;
+  } else if (L.view === "list") {
+    body = `<div class="deck-group">${shown.map(d => deckRow(d, { showPath: true })).join("") || `<p class="muted small pad">没有符合筛选条件的卡组</p>`}</div>`;
+  } else {
+    const { nodes, roots: rs, unfiled } = buildTree(shown);
+    body = rs.sort((a, b) => folderOrder(a) - folderOrder(b)).map(t => `<div class="deck-group">${renderNode(nodes, t, 0)}</div>`).join("")
+      + (unfiled.length ? `<div class="deck-group"><div class="folder-head static"><span class="folder-name">未归类</span></div>${unfiled.map(d => deckRow(d, { indent: 22 })).join("")}</div>` : "")
+      + (shown.length ? "" : `<p class="muted small pad">没有符合筛选条件的卡组</p>`);
+  }
+  view().innerHTML = `
+  <div class="lib-search">
+    <label class="search-box"><span aria-hidden="true">🔍</span><input id="lib-q" type="search" placeholder="搜索卡组、标签、来源…" value="${esc(libQuery)}" aria-label="搜索卡组"></label>
+    <button class="btn filter-btn ${filterCount() ? "on" : ""}" id="lib-filter" aria-label="筛选">筛选${filterCount() ? ` <span class="count">${filterCount()}</span>` : ""}</button>
+  </div>
+  <div class="chips quick">${chip("status", "due", "有到期")}${roots.map(r => chip("folder", r, folderLabel(r))).join("")}${flat.slice(0, 4).map(t => chip("tag", t, t)).join("")}</div>
   <section class="hero">
     <div>
-      <div class="muted">今日复习</div>
-      <div class="big">${today.reviews}<span class="muted"> / ${goal}</span></div>
+      <div class="muted small">今日复习 ${today.reviews} / ${goal}${today.checkedIn ? " · ✅ 已打卡" : ""}</div>
+      <div class="big">${allDue} <span class="muted">张可学 · ${shown.length} 个卡组</span></div>
       <div class="bar"><i style="width:${Math.min(100, today.reviews / goal * 100)}%"></i></div>
     </div>
-    <div class="hero-right">
-      ${today.checkedIn ? `<span class="badge ok">✅ 已打卡</span>` : `<span class="badge">还没打卡</span>`}
-      <button class="btn primary" id="study-all" ${all.due + all.learning + all.newAvail ? "" : "disabled"}>学习全部 · ${all.due + all.learning + all.newAvail}</button>
-    </div>
+    <button class="btn primary" id="study-all" ${allDue ? "" : "disabled"}>${shown.length === decks.length ? "学习全部" : "学习筛选结果"}</button>
   </section>
   <section class="panel mode-panel"><div class="muted small">学习模式</div>${modePicker()}</section>
-  <section class="deck-list">`;
-  for (const d of decks) {
-    const tags = store.data.deckFilters[d.code] || [];
-    const list = scopeCards(d.code, tags);
-    const total = scopeCards(d.code).length;
-    const c = counts(list, d.code);
-    html += `
-    <article class="deck" style="--deck:${d.color}">
-      <div class="deck-main" data-study="${d.code}">
-        <div class="deck-name">${esc(d.deck)}</div>
-        <div class="deck-desc muted">${esc(d.description || "")} · 共 ${total} 张</div>
-        <div class="deck-counts">
-          <span class="c-due" title="今天到期">${c.due + c.learning} 复习</span>
-          <span class="c-new" title="今天可学的新卡">${c.newAvail} 新卡</span>
-        </div>
-        ${tags.length ? `<div class="filter-note">🏷️ 只学：${tags.map(t => `<span class="tag sm">${esc(t)}</span>`).join("")}</div>` : ""}
-      </div>
-      <button class="icon-btn" data-filter="${d.code}" title="按标签筛选" ${total ? "" : "disabled"}>🏷️</button>
-    </article>`;
-  }
-  html += `</section>
-  ${cards.length < 200 ? `<p class="muted small center">卡片来自仓库里的 data/cards.csv。在「设置」里可以导入 Anki 导出的文件。</p>` : ""}`;
-  view().innerHTML = html;
-  $("#study-all")?.addEventListener("click", () => startSession(null, []));
+  ${q ? "" : `<div class="lib-bar"><span class="muted small">${L.view === "list" ? "列表" : "文件夹 · 按标签自动归类"}</span>
+    <span class="seg"><button class="seg-btn ${L.view !== "list" ? "on" : ""}" data-view="folders">文件夹</button><button class="seg-btn ${L.view === "list" ? "on" : ""}" data-view="list">列表</button></span></div>`}
+  ${body}`;
+
+  const inp = $("#lib-q");
+  inp.oninput = () => { libQuery = inp.value; clearTimeout(renderDecks.t); renderDecks.t = setTimeout(() => { renderDecks(); const i = $("#lib-q"); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }, 200); };
+  $("#lib-filter").onclick = openLibraryFilter;
+  $("#study-all")?.addEventListener("click", () => openStudyAll(shown));
   bindModePicker(renderDecks);
+  view().querySelectorAll("[data-quick]").forEach(b => b.onclick = () => {
+    const [kind, val] = b.dataset.quick.split(/:(.*)/s);
+    const key = kind === "status" ? "status" : kind === "folder" ? "folders" : "tags";
+    L[key] = L[key].includes(val) ? L[key].filter(x => x !== val) : [...L[key], val];
+    store.save(); renderDecks();
+  });
+  view().querySelectorAll("[data-view]").forEach(b => b.onclick = () => { L.view = b.dataset.view; store.save(); renderDecks(); });
+  view().querySelectorAll("[data-fold]").forEach(b => b.onclick = () => {
+    const t = b.dataset.fold;
+    L.collapsed = L.collapsed.includes(t) ? L.collapsed.filter(x => x !== t) : [...L.collapsed, t];
+    store.save(); renderDecks();
+  });
+  view().querySelectorAll("[data-gofolder]").forEach(b => b.onclick = () => { L.folders = [b.dataset.gofolder]; libQuery = ""; L.view = "folders"; store.save(); renderDecks(); });
   view().querySelectorAll("[data-study]").forEach(el => el.addEventListener("click", () => {
     const code = el.dataset.study;
     startSession(code, store.data.deckFilters[code] || []);
   }));
   view().querySelectorAll("[data-filter]").forEach(el => el.addEventListener("click", () => openTagFilter(el.dataset.filter)));
+}
+
+function openLibraryFilter() {
+  const L = lib();
+  const draft = { folders: [...L.folders], tags: [...L.tags], kind: L.kind, status: [...L.status] };
+  const allFolders = [...new Set(decks.flatMap(d => folderTagsOf(d).flatMap(prefixes)))]
+    .sort((a, b) => prefixes(a).map(p => String(folderOrder(p)).padStart(3, "0") + folderLabel(p)).join("/").localeCompare(prefixes(b).map(p => String(folderOrder(p)).padStart(3, "0") + folderLabel(p)).join("/")));
+  const flat = [...new Set(decks.flatMap(flatTagsOf))].sort();
+  const render = () => {
+    const saved = { ...lib() }; Object.assign(lib(), draft);
+    const n = decks.filter(d => deckMatches(d, libQuery.trim())).length;
+    Object.assign(lib(), saved);
+    const toggle = (arr, v) => arr.includes(v) ? "on" : "";
+    $("#modal-body").innerHTML = `
+      <h2>筛选卡组</h2>
+      <div class="filter-sec"><div class="label">文件夹（来自卡组的层级标签）</div>
+        ${allFolders.map(t => `<label class="fold-check" style="--depth:${t.split("::").length - 1}"><input type="checkbox" data-ff="${esc(t)}" ${draft.folders.includes(t) ? "checked" : ""}><span>${esc(folderLabel(t))}</span><small class="muted">${esc(t)}</small></label>`).join("")}
+      </div>
+      ${flat.length ? `<div class="filter-sec"><div class="label">其他标签</div><div class="chips">${flat.map(t => `<button class="chip ${toggle(draft.tags, t)}" data-ft="${esc(t)}">${esc(t)}</button>`).join("")}</div></div>` : ""}
+      <div class="filter-sec"><div class="label">卡组类型</div>
+        <div class="seg wide">${[["", "全部"], ["language", "语言词汇"], ["knowledge", "知识问答"]].map(([k, l]) => `<button class="seg-btn ${draft.kind === k ? "on" : ""}" data-fk="${k}">${l}</button>`).join("")}</div></div>
+      <div class="filter-sec"><div class="label">状态</div><div class="chips">${[["due", "有到期"], ["new", "有新卡"], ["source", "有来源"], ["done", "全部学过"]].map(([k, l]) => `<button class="chip ${toggle(draft.status, k)}" data-fs="${k}">${l}</button>`).join("")}</div></div>
+      <p class="muted small">同一类里多选 = 或；不同类之间 = 且。选中父文件夹会包含所有子文件夹。</p>
+      <div class="row gap"><button class="btn" id="ff-reset">重置</button><button class="btn primary wide" id="ff-apply">显示 ${n} 个卡组</button></div>`;
+    const tog = (arr, v) => arr.includes(v) ? arr.splice(arr.indexOf(v), 1) : arr.push(v);
+    $("#modal-body").querySelectorAll("[data-ff]").forEach(b => b.onchange = () => { tog(draft.folders, b.dataset.ff); render(); });
+    $("#modal-body").querySelectorAll("[data-ft]").forEach(b => b.onclick = () => { tog(draft.tags, b.dataset.ft); render(); });
+    $("#modal-body").querySelectorAll("[data-fs]").forEach(b => b.onclick = () => { tog(draft.status, b.dataset.fs); render(); });
+    $("#modal-body").querySelectorAll("[data-fk]").forEach(b => b.onclick = () => { draft.kind = b.dataset.fk; render(); });
+    $("#ff-reset").onclick = () => { draft.folders = []; draft.tags = []; draft.kind = ""; draft.status = []; render(); };
+    $("#ff-apply").onclick = () => { Object.assign(L, draft); store.save(); closeModal(); renderDecks(); };
+  };
+  render(); openModal();
+}
+
+// 学习全部: confirm today's new-card numbers per folder (defaults from data/daily.json, editable for today)
+function openStudyAll(shown) {
+  const codes = shown.map(d => d.code);
+  const keys = [...new Set(shown.map(quotaKey))].sort((a, b) => (folderOrder(a.split("::")[0]) - folderOrder(b.split("::")[0])) || (folderOrder(a) - folderOrder(b)));
+  const draft = Object.fromEntries(keys.map(k => [k, quotaOf(k)]));
+  const render = () => {
+    const saved = store.today().newOverride; store.today().newOverride = { ...(saved || {}), ...draft };
+    const c = counts(scopeDecks(codes));
+    const perFolder = Object.fromEntries(keys.map(k => [k, newPlan(scopeDecks(shown.filter(d => quotaKey(d) === k).map(d => d.code))).length]));
+    store.today().newOverride = saved; if (!saved) delete store.today().newOverride;
+    $("#modal-body").innerHTML = `
+      <h2>${shown.length === decks.length ? "学习全部" : "学习筛选结果"}</h2>
+      <p class="muted small">每天新卡按文件夹设置，默认值来自 <code>data/daily.json</code>。在这里改只对今天有效。</p>
+      <table class="daily-table quota-edit">
+        <thead><tr><th>文件夹</th><th>今天已学</th><th>每天新卡</th><th>这次</th></tr></thead>
+        <tbody>${keys.map(k => `<tr>
+          <td>${esc(quotaLabel(k))}${draft[k] !== quotaDefault(k) ? `<div class="muted small">默认 ${quotaDefault(k)}</div>` : ""}</td>
+          <td>${newDoneFolder(k)}</td>
+          <td><span class="stepper"><button class="btn sm" data-q="${esc(k)}" data-d="-1" aria-label="减少">−</button><input type="number" min="0" max="500" inputmode="numeric" data-qi="${esc(k)}" value="${draft[k]}"><button class="btn sm" data-q="${esc(k)}" data-d="1" aria-label="增加">＋</button></span></td>
+          <td>${perFolder[k]}</td></tr>`).join("")}</tbody>
+      </table>
+      <p class="muted small">「这次」= 今天还会出现的新卡（扣掉今天已学的）。到期复习的旧卡另算：${c.due + c.learning} 张。</p>
+      <div class="row gap"><button class="btn" id="qa-reset">恢复默认</button><button class="btn primary wide" id="qa-start" ${c.due + c.learning + c.newAvail ? "" : "disabled"}>开始（${c.newAvail} 新 + ${c.due + c.learning} 复习）</button></div>`;
+    $("#modal-body").querySelectorAll("[data-q]").forEach(b => b.onclick = () => { const k = b.dataset.q; draft[k] = Math.max(0, Math.min(500, draft[k] + +b.dataset.d)); render(); });
+    $("#modal-body").querySelectorAll("[data-qi]").forEach(i => i.onchange = () => { draft[i.dataset.qi] = Math.max(0, Math.min(500, parseInt(i.value, 10) || 0)); render(); });
+    $("#qa-reset").onclick = () => { keys.forEach(k => draft[k] = quotaDefault(k)); render(); };
+    $("#qa-start").onclick = () => {
+      const o = { ...(store.today().newOverride || {}) };
+      for (const k of keys) { if (draft[k] === quotaDefault(k)) delete o[k]; else o[k] = draft[k]; }
+      if (Object.keys(o).length) store.today().newOverride = o; else delete store.today().newOverride;
+      store.save(); closeModal();
+      startSession(shown.length === decks.length ? null : codes, []);
+    };
+  };
+  render(); openModal();
 }
 
 function tagCounts(list) {
@@ -216,10 +437,8 @@ function buildRound() {
   session.roundNo++;
   if (mode() === "quizOnly") {
     // straight to the quiz: cards she has studied before → type the word; brand-new ones → multiple choice
-    const p2 = shuffle(ids.map(id => { const c = byId.get(id), x = st(id);
-      const unsure = !x || x.status === "new";   // brand-new words are treated like 不太熟
-      const type = unsure ? "mcq" : canType(c) ? "type" : "which";
-      return { id, type, rated: false, unsure }; }));
+    const p2 = shuffle(ids.map(id => { const x = st(id);
+      return makeItem(id, !x || x.status === "new"); }));   // brand-new cards are treated like 不太熟
     return { phase: 2, p1: ids, i: ids.length, choice: {}, revealed: false, p2, total2: p2.length };
   }
   return { phase: 1, p1: ids, i: 0, choice: {}, revealed: false, p2: [], total2: 0 };
@@ -227,8 +446,8 @@ function buildRound() {
 
 function renderStudy() {
   if (!session) return go("decks");
-  const d = session.deckCode ? decks.find(x => x.code === session.deckCode) : null;
-  $("#title").textContent = d ? d.deck : "全部卡组";
+  const d = typeof session.deckCode === "string" ? decks.find(x => x.code === session.deckCode) : null;
+  $("#title").textContent = d ? d.deck : Array.isArray(session.deckCode) ? `${session.deckCode.length} 个卡组` : "全部卡组";
   if (!session.round || (session.round.phase === 2 && !session.round.p2.length)) session.round = buildRound();
   session.current = !session.round ? null
     : session.round.phase === 1 ? session.round.p1[session.round.i] : session.round.p2[0].id;
@@ -251,7 +470,7 @@ function renderStudy() {
     return;
   }
   session.shownAt = Date.now();
-  session.hintLevel = 0; session.result = null; session.options = null;
+  session.hintLevel = 0; session.result = null; session.options = null; session.kRevealed = false; session.lastSettle = null;
   drawQuiz();
   window.scrollTo(0, 0);
 }
@@ -317,7 +536,9 @@ function applyRating(r) {
   t.decks = t.decks || {};
   const dd = (t.decks[code] = t.decks[code] || { reviews: 0, newCards: 0 });
   dd.reviews++; if (wasNew) dd.newCards++;
-  t.langs = [...new Set([...(t.langs || []), deckOf(c).language || code])];
+  if (!isK(c)) t.langs = [...new Set([...(t.langs || []), deckOf(c).language || code])];
+  const it = session.round?.phase === 2 ? session.round.p2[0] : null;
+  if (isK(c) && it?.qid) { const rot = store.data.qrot || (store.data.qrot = {}); rot[id] = (rot[id] || 0) + 1; }
   session.done++;
   if (!t.checkedIn && t.reviews >= S().dailyGoal) { t.checkedIn = true; toast("🎯 达成每日目标，已自动打卡！"); }
   store.save();
@@ -332,6 +553,138 @@ function undo() {
 function bindTop() {
   $("#quit").onclick = () => go("decks");
   $("#undo")?.addEventListener("click", undo);
+}
+
+// ----- knowledge cards in the quiz -----
+// Phase 1 shows topic › subtopic + keyword cues; 不太熟 shows the full back.
+// Phase 2 asks one of the card's questions (rotating between reviews) in its own format.
+// 不太熟 cards whose question isn't already multiple choice first get a "which answer fits?" step ("krec").
+const SELF_GRADED = ["short_answer", "flashcard"];
+function kItem(c, unsure) {
+  const q = pickQuestion(c, (store.data.qrot || {})[c.id] || 0);
+  const type = unsure && q && (q.qtype === "fill_blank" || SELF_GRADED.includes(q.qtype)) ? "krec" : "kq";
+  return { id: c.id, type, rated: false, unsure, qid: q?.id };
+}
+function vItem(c, unsure) {
+  return { id: c.id, type: unsure ? "mcq" : canType(c) ? "type" : "which", rated: false, unsure };
+}
+const makeItem = (id, unsure) => { const c = byId.get(id); return isK(c) ? kItem(c, unsure) : vItem(c, unsure); };
+const curQ = (c, item) => (c.questions || []).find(q => q.id === item?.qid);
+
+function drawKnowledge() {
+  const r = session.round, c = byId.get(session.current), d = deckOf(c), lang = KL();
+  const item = r.phase === 2 ? r.p2[0] : null, q = curQ(c, item);
+  const badge = r.phase === 1 ? `<span class="badge">① 过一遍</span>${statusBadge(c)}`
+    : item.rated ? `<span class="badge learn">🔁 再来一次 · 答对才能过</span>` : `<span class="badge new">② 测验${q ? " · " + ({ fill_blank: "填空", mcq: "选择", true_false: "判断", short_answer: "简答", flashcard: "问答" }[q.qtype] || "") : ""}</span>`;
+  const meta = `<div class="card-meta k-meta">${badge}<span class="muted small">${esc(c.deck)}</span>${langToggle(lang)}</div>`;
+  let body = "", bar = "";
+  if (r.phase === 1) {
+    if (!r.revealed) {
+      body = `${knowledgeFront(c, lang)}<p class="muted small">关键词只是提示，不会直接给出答案。能把每一点讲清楚，就算「知道」。</p>`;
+      bar = `<div class="ask-row"><button class="btn wide unsure" id="q-unsure">🤔 不太熟 <kbd>1</kbd></button><button class="btn primary wide" id="q-know">🙂 我知道 <kbd>2</kbd></button></div>`;
+    } else {
+      body = `<div class="back">${knowledgeBack(c, d, lang)}</div>`;
+      bar = `<button class="btn primary wide" id="q-next">下一个 <kbd>Enter</kbd></button>`;
+    }
+  } else if (item.type === "krec") {
+    session.options = session.options || recognitionOptions(q, cards.filter(x => x.deck === c.deck).flatMap(x => x.questions || []));
+    body = `<div class="k-tag muted small">知识点：${bi(c.title_en, c.title_zh, lang, { block: false })}</div>
+      <div class="k-prompt">${lang === "zh" ? esc(q.prompt_zh) : esc(q.prompt_en)}</div>${lang === "both" ? `<div class="k-prompt zh">${esc(q.prompt_zh)}</div>` : ""}
+      <p class="muted small center">哪个是正确答案？</p>
+      <div class="options">${session.options.map((o, i) => `<button class="opt" data-i="${i}"><b>${i + 1}</b> ${bi(o.en, o.zh, lang)}</button>`).join("")}</div>`;
+  } else {
+    const v = questionView(q, lang, { options: session.options, hintLevel: session.hintLevel, revealed: session.kRevealed });
+    session.options = v.options;
+    body = `<div class="k-tag muted small">知识点：${bi(c.title_en, c.title_zh, lang, { block: false })}${c.questions.length > 1 ? ` · 第 ${c.questions.indexOf(q) + 1}/${c.questions.length} 题` : ""}</div>${v.html}`;
+    if (SELF_GRADED.includes(q.qtype) && session.kRevealed && !session.result)
+      bar = `<div class="ask-row"><button class="btn wide unsure" id="q-selfno">没答对 <kbd>1</kbd></button><button class="btn primary wide" id="q-selfyes">答对了 <kbd>2</kbd></button></div>`;
+  }
+  view().innerHTML = `${studyTop()}
+    <article class="flashcard quiz knowledge" style="--deck:${d.color}">${meta}${body}<div id="result"></div></article>
+    <div class="answer-bar" id="answer-bar">${bar}</div>`;
+  bindTop();
+  view().querySelectorAll("[data-klang]").forEach(b => b.onclick = () => {
+    S().kLang = b.dataset.klang; store.save();
+    const last = session.lastSettle; drawKnowledge();
+    if (session.result && last) settleK(last.verdict, last.typed, true);
+  });
+  if (r.phase === 1) {
+    $("#q-know")?.addEventListener("click", () => phase1(true));
+    $("#q-unsure")?.addEventListener("click", () => phase1(false));
+    $("#q-next")?.addEventListener("click", phase1Next);
+    return;
+  }
+  view().querySelectorAll(".opt").forEach(b => b.addEventListener("click", () => kPick(+b.dataset.i)));
+  const inp = $("#type-in");
+  if (inp) {
+    setTimeout(() => inp.focus(), 50);
+    $("#type-form").onsubmit = e => { e.preventDefault(); kTyped(inp.value); };
+    $("#q-giveup")?.addEventListener("click", () => kTyped(""));
+  }
+  $("#q-hint")?.addEventListener("click", () => { session.hintLevel++; const v = inp?.value; drawKnowledge(); if (inp) $("#type-in").value = v || ""; });
+  $("#q-reveal")?.addEventListener("click", kReveal);
+  $("#q-selfyes")?.addEventListener("click", () => settleK("correct"));
+  $("#q-selfno")?.addEventListener("click", () => settleK("wrong"));
+}
+function kReveal() { session.kRevealed = true; drawKnowledge(); }
+function kPick(i) {
+  if (session.result) return;
+  view().querySelectorAll(".opt").forEach((b, k) => {
+    b.disabled = true;
+    if (session.options[k].correct) b.classList.add("right"); else if (k === i) b.classList.add("wrong");
+  });
+  settleK(session.options[i].correct ? "correct" : "wrong");
+}
+function kTyped(value) {
+  if (session.result) return;
+  const c = byId.get(session.current), q = curQ(c, session.round.p2[0]);
+  const verdict = checkTyped(value, { answer: answerForms(q).join("|"), front: "" });
+  const inp = $("#type-in");
+  if (inp) { inp.disabled = true; inp.classList.add(verdict); inp.blur(); }
+  $("#type-form button")?.setAttribute("disabled", "");
+  settleK(verdict, value);
+}
+
+function settleK(verdict, typed = "", redraw = false) {
+  const c = byId.get(session.current), d = deckOf(c), r = session.round, item = r.p2[0], q = curQ(c, item), lang = KL();
+  const first = !item.rated;
+  session.result = verdict; session.lastSettle = { verdict, typed };
+  const rate = n => { snapshot(); if (first) applyRating(item.unsure ? 1 : n); item.rated = true; };
+  const pass = () => { r.p2.shift(); };
+  const retry = type => { r.p2.shift(); item.type = type; r.p2.splice(Math.min(GAP, r.p2.length), 0, item); };
+  const go2 = fn => () => { fn(); session.lastSettle = null; renderStudy(); };
+  const missType = item.unsure ? "krec" : "kq";
+  let msg = "", buttons = [];
+  if (item.type === "krec") {
+    if (verdict === "correct") { msg = "✅ 选对了！过几题再考原题。"; buttons = [["继续", "primary", go2(() => { rate(1); retry("kq"); })]]; }
+    else { msg = "❌ 选错了，稍后再考"; buttons = [["继续", "primary", go2(() => { rate(1); retry("krec"); })]]; }
+  } else if (q.qtype === "fill_blank") {
+    if (verdict === "correct") {
+      msg = session.hintLevel ? "✅ 对了（用了提示）" : !first ? "🎉 写对了，过关！" : typed && /[一-鿿]/.test(typed) ? "✅ 完全正确！中文答案也算对" : "✅ 完全正确！";
+      buttons = first && !session.hintLevel && !item.unsure
+        ? [["太简单了", "", go2(() => { rate(4); pass(); })], ["继续 · 记得", "primary", go2(() => { rate(3); pass(); })]]
+        : [["继续", "primary", go2(() => { rate(2); pass(); })]];
+    } else if (verdict === "close") {
+      msg = `🤏 差一点：你写的是「${esc(typed)}」`;
+      buttons = [["算错，再练", "", go2(() => { rate(1); retry(missType); })], ["只是打错字，算对", "primary", go2(() => { rate(3); pass(); })]];
+    } else {
+      msg = typed ? `❌ 不对，你写的是「${esc(typed)}」` : "❌ 没写出来";
+      buttons = [["继续（稍后再考）", "primary", go2(() => { rate(1); retry(missType); })]];
+    }
+  } else if (SELF_GRADED.includes(q.qtype)) {
+    if (verdict === "correct") { msg = first ? "✅ 答对了" : "🎉 这次答对了，过关！"; buttons = [["继续", "primary", go2(() => { rate(3); pass(); })]]; }
+    else { msg = "没关系，看一下要点，稍后再考"; buttons = [["继续", "primary", go2(() => { rate(1); retry(missType); })]]; }
+  } else {
+    if (verdict === "correct") { msg = first ? "✅ 选对了！" : "🎉 这次对了，过关！"; buttons = [["继续", "primary", go2(() => { rate(3); pass(); })]]; }
+    else { msg = "❌ 选错了，稍后再考"; buttons = [["继续", "primary", go2(() => { rate(1); retry("kq"); })]]; }
+  }
+  const ans = item.type === "kq" && q.qtype === "fill_blank"
+    ? `<div class="answer-reveal">${bi(list(q.answer)[0], list(q.answer_zh)[0], lang, { block: false })}</div>` : "";
+  $("#result").innerHTML = `<div class="feedback ${verdict}">${msg}</div>${ans}<div class="back">${knowledgeBack(c, d, lang, q)}</div>`;
+  $("#answer-bar").innerHTML = `<div class="result-row">${buttons.map(([t, cls], i) => `<button class="btn ${cls} wide" data-b="${i}">${t}${i === buttons.length - 1 ? " <kbd>Enter</kbd>" : ""}</button>`).join("")}</div>`;
+  $("#answer-bar").querySelectorAll("[data-b]").forEach(b => b.addEventListener("click", buttons[+b.dataset.b][2]));
+  session.resultButtons = buttons;
+  if (!redraw) $("#result").scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
 // ----- quiz mode (two phases per round) -----
@@ -356,6 +709,7 @@ function snapshot() {
 }
 
 function drawQuiz() {
+  if (isK(byId.get(session.current))) return drawKnowledge();
   const r = session.round, c = byId.get(session.current), d = deckOf(c);
   const topics = tagsOf(c).filter(t => t.startsWith("topic::"));
   const item = r.phase === 2 ? r.p2[0] : null;
@@ -443,12 +797,7 @@ function phase1Next() {
   if (r.i >= r.p1.length && mode() === "reviewOnly") { session.round = null; return renderStudy(); }
   if (r.i >= r.p1.length) {
     // build phase 2: 我知道 → type (or pick the word if it can't be typed); 不太熟 → multiple choice
-    r.p2 = shuffle(r.p1.map(id => {
-      const c = byId.get(id);
-      const unsure = r.choice[id] !== "know";
-      const type = unsure ? "mcq" : canType(c) ? "type" : "which";
-      return { id, type, rated: false, unsure };
-    }));
+    r.p2 = shuffle(r.p1.map(id => makeItem(id, r.choice[id] !== "know")));
     r.total2 = r.p2.length;
     r.phase = 2;
     const nKnow = r.p1.filter(id => r.choice[id] === "know").length;
@@ -456,7 +805,7 @@ function phase1Next() {
       <section class="done">
         <div class="done-emoji">📝</div>
         <h2>过完一遍了，开始测验</h2>
-        <p>${nKnow} 个「我知道」→ 看意思写出这个词<br>${r.p1.length - nKnow} 个「不太熟」→ 先选择题，再写一次</p>
+        <p>${nKnow} 个「我知道」→ 直接考（词汇卡看意思写出这个词，知识卡按原题型作答）<br>${r.p1.length - nKnow} 个「不太熟」→ 先选择题，再考一次</p>
         <p class="muted small">答错的题会排到后面，答对才算过。</p>
         <button class="btn primary" id="start-quiz">开始测验 <kbd>Enter</kbd></button>
       </section>`;
@@ -543,7 +892,7 @@ function undoQuiz() {
   session.round = u.round; session.roundNo = u.roundNo; session.queue = u.queue; session.done = u.done; session.qundo = null;
   store.save(); updateStreakPill();
   session.current = u.round.phase === 1 ? u.round.p1[u.round.i] : u.round.p2[0]?.id;
-  session.result = null; session.hintLevel = 0; session.options = null; session.shownAt = Date.now();
+  session.result = null; session.hintLevel = 0; session.options = null; session.kRevealed = false; session.lastSettle = null; session.shownAt = Date.now();
   if (!session.current) return renderStudy();
   drawQuiz();
 }
@@ -559,6 +908,12 @@ function onKey(e) {
   if (r?.phase === 1) {
     if (r.revealed) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); phase1Next(); } }
     else if (e.key === "1") phase1(false); else if (e.key === "2") phase1(true);
+  } else if (r?.phase === 2 && isK(byId.get(session.current))) {
+    const item = r.p2[0], q = curQ(byId.get(session.current), item);
+    if (item.type === "kq" && SELF_GRADED.includes(q.qtype)) {
+      if (!session.kRevealed && (e.key === " " || e.key === "Enter")) { e.preventDefault(); kReveal(); }
+      else if (session.kRevealed && e.key === "1") settleK("wrong"); else if (session.kRevealed && e.key === "2") settleK("correct");
+    } else if (session.options && ["1", "2", "3", "4"].includes(e.key) && +e.key <= session.options.length) kPick(+e.key - 1);
   } else if (r?.phase === 2 && r.p2[0]?.type !== "type" && ["1", "2", "3", "4"].includes(e.key)) quizPick(+e.key - 1);
 }
 
@@ -612,11 +967,11 @@ function renderBrowse() {
   const scoped = scopeCards(b.deck || null);
   const tc = tagCounts(scoped);
   const q = b.q.trim().toLowerCase();
-  const list = scopeCards(b.deck || null, b.tags).filter(c => !q || [c.front, c.reading, c.meaning, c.english, c.chinese, c.example, c.my_example].join(" ").toLowerCase().includes(q));
+  const list = scopeCards(b.deck || null, b.tags).filter(c => !q || (isK(c) ? searchText(c) : [c.front, c.reading, c.meaning, c.english, c.chinese, c.example, c.my_example].join(" ")).toLowerCase().includes(q));
   view().innerHTML = `
     <div class="toolbar">
       <select id="b-deck"><option value="">全部卡组（${cards.length}）</option>${decks.map(d => `<option value="${d.code}" ${d.code === b.deck ? "selected" : ""}>${esc(d.deck)}（${scopeCards(d.code).length}）</option>`).join("")}</select>
-      <input id="b-q" type="search" placeholder="搜索词、释义、例句…" value="${esc(b.q)}">
+      <input id="b-q" type="search" placeholder="搜索词、知识点、释义、例句…" value="${esc(b.q)}">
     </div>
     <details class="tagbox" ${b.tags.length ? "open" : ""}><summary>🏷️ 标签筛选 ${b.tags.length ? `（已选 ${b.tags.length}）` : ""}</summary>
       <div class="chips">${tc.map(([t, n]) => `<button class="chip ${b.tags.includes(t) ? "on" : ""}" data-t="${esc(t)}">${esc(t)} <small>${n}</small></button>`).join("")}</div>
@@ -626,7 +981,7 @@ function renderBrowse() {
       const bk = bucket(st(c.id)), s = st(c.id);
       return `<li data-id="${esc(c.id)}" style="--deck:${deckOf(c).color}">
         <div class="cl-front">${esc(c.front)}</div>
-        <div class="cl-sub muted">${esc((c.english || c.meaning || "").split("\n")[0].slice(0, 70))}</div>
+        <div class="cl-sub muted">${esc((isK(c) ? `${c.title_zh} · ${c.path_en}` : (c.english || c.meaning || "")).split("\n")[0].slice(0, 70))}</div>
         <span class="st st-${bk}">${{ new: "新", learning: "学习中", young: "复习", mature: "熟练" }[bk]}${s && s.status === "review" ? ` · ${formatInterval(s.due - Date.now() > 0 ? s.due - Date.now() : 0)}后` : ""}</span>
       </li>`;
     }).join("")}</ul>`;
@@ -639,9 +994,9 @@ function renderBrowse() {
 function showCardModal(id) {
   const c = byId.get(id), s = st(id);
   $("#modal-body").innerHTML = `
-    <div class="front modal-front ${c.front.length > 8 ? "long" : ""}">${esc(c.front)}</div>
+    ${isK(c) ? "" : `<div class="front modal-front ${c.front.length > 8 ? "long" : ""}">${esc(c.front)}</div>`}
     <div class="muted small">${esc(c.deck)} · ${esc(c.id)}</div>
-    <div class="back">${cardBack(c)}</div>
+    <div class="back">${isK(c) ? knowledgeBack(c, deckOf(c), KL()) + `<details class="qlist"><summary>这个知识点的测验题（${c.questions.length}）</summary><ol>${c.questions.map(q => `<li>${esc(q.prompt_en)}<span class="zh">${esc(q.prompt_zh)}</span></li>`).join("")}</ol></details>` : cardBack(c)}</div>
     <div class="srs-info small muted">${s && s.status !== "new" ? `状态：${s.status} · 间隔 ${s.ivl} 天 · 难度系数 ${s.ease.toFixed(2)} · 复习 ${s.reps} 次 · 忘记 ${s.lapses} 次 · 下次：${new Date(s.due).toLocaleString("zh-CN")}` : "还没学过"}</div>
     <div class="row gap"><button class="btn" id="reset-card" ${s ? "" : "disabled"}>重置这张卡的进度</button></div>`;
   bindSpeak($("#modal-body"));
@@ -804,11 +1159,22 @@ function renderSettings() {
     <h3>学习设置</h3>
     <div class="field-row col"><span>学习模式</span>${modePicker()}</div>
     <p class="small muted">① 过一遍：「我知道」直接下一个，「不太熟」先看答案。② 测验：「我知道」的看意思写出这个词；「不太熟」的先做选择题、选对后再写一次，并记为「忘了」让它很快再出现。答错的排到后面直到答对。<br>设置和学习进度都只保存在这台设备的浏览器里。</p>
-    <label class="field-row">测验每轮张数（0 = 全部一轮） <input type="number" min="0" max="500" id="s-round" value="${s.roundSize || 0}"></label>
-    <label class="field-row">每个卡组每天新卡 <input type="number" min="0" max="200" id="s-new" value="${s.newPerDay}"></label>
+    <label class="field-row">每轮张数（0 = 今天的卡一轮做完） <input type="number" min="0" max="500" id="s-round" value="${s.roundSize || 0}"></label>
+    <p class="small muted">一轮 = 先把这几张「过一遍」，再把同样这几张「测验」，然后开始下一轮。设成 10：看 10 张 → 测这 10 张 → 下 10 张。0 = 今天要学的卡全部看完才开始测验。</p>
     <label class="field-row">每日复习目标（达到自动打卡） <input type="number" min="1" max="500" id="s-goal" value="${s.dailyGoal}"></label>
     <label class="field-row">朗读速度 <input type="range" min="0.5" max="1.2" step="0.05" id="s-rate" value="${s.ttsRate}"><span id="s-rate-v">${s.ttsRate}</span></label>
     <label class="field-row">正面也显示记忆图 <input type="checkbox" id="s-img" ${s.imageOnFront ? "checked" : ""}></label>
+  </section>
+  <section class="panel">
+    <h3>每天新卡</h3>
+    <p class="small muted">按文件夹设置每天最多引入几张新卡，同一文件夹里的卡组轮流出。到期复习的旧卡不受限制。默认值写在仓库的 <code>data/daily.json</code>（改文件、推送后所有设备生效）；点「学习全部」时可以只改今天的数字。</p>
+    <table class="daily-table">
+      <thead><tr><th>文件夹</th><th>每天</th><th>今天已学</th><th>未学</th></tr></thead>
+      <tbody>${[...new Set(decks.map(quotaKey))].sort((a, b) => (folderOrder(a.split("::")[0]) - folderOrder(b.split("::")[0])) || (folderOrder(a) - folderOrder(b))).map(k => {
+        const ds = decks.filter(d => quotaKey(d) === k), q = quotaOf(k), def = quotaDefault(k);
+        const left = ds.flatMap(d => scopeCards(d.code)).filter(c => { const x = st(c.id); return !x || x.status === "new"; }).length;
+        return `<tr class="${q ? "" : "off"}"><td>${esc(quotaLabel(k))}<div class="muted small">${ds.length} 个卡组${k in daily.folders ? "" : " · 用 default"}</div></td><td>${q || "暂停"}${q !== def ? `<div class="muted small">今天改过（默认 ${def}）</div>` : ""}</td><td>${newDoneFolder(k)}</td><td>${left}</td></tr>`; }).join("")}</tbody>
+    </table>
   </section>
   <section class="panel">
     <h3>学习进度（备份 / 换设备）</h3>
@@ -820,9 +1186,10 @@ function renderSettings() {
   </section>
   <section class="panel">
     <h3>卡片</h3>
-    <p class="small muted">导入支持：① 本仓库格式的 CSV；② Anki「纯文本笔记」导出的 .txt（勾选包含 HTML、牌组名、标签）。导入的卡片存在这个浏览器里；导出 CSV 后放进仓库的 data/cards.csv，就会出现在所有设备上。</p>
+    <p class="small muted">导入支持：① 本仓库格式的 CSV；② Anki「纯文本笔记」导出的 .txt（勾选包含 HTML、牌组名、标签）。导入的词汇卡存在这个浏览器里；导出 CSV 后放进仓库的 data/cards/，就会出现在所有设备上。知识卡组由 learn-from-content 技能生成。</p>
     <div class="row gap wrap">
-      <button class="btn" id="exp-csv">⬇️ 导出全部卡片 CSV</button>
+      <select id="exp-deck" aria-label="选择要导出的卡组">${decks.map(d => `<option value="${d.code}">${esc(d.deck)}</option>`).join("")}</select>
+      <button class="btn" id="exp-csv">⬇️ 导出这个卡组 CSV</button>
       <label class="btn">⬆️ 导入卡片<input type="file" accept=".csv,.txt,text/csv,text/plain" id="imp-cards" hidden></label>
     </div>
     <p class="small muted">仓库卡片 ${repoCards.length} 张 · 导入卡片 ${store.data.customCards.length} 张</p>
@@ -835,7 +1202,6 @@ function renderSettings() {
   <p class="small muted center">数据格式和添加卡片的规则见仓库里的 CLAUDE.md</p>`;
   const num = (id, key, min, max) => $(id).onchange = e => { s[key] = Math.min(max, Math.max(min, parseInt(e.target.value, 10) || DEFAULT_SETTINGS[key])); settingsChanged(); };
   bindModePicker(renderSettings);
-  num("#s-new", "newPerDay", 0, 200);
   $("#s-round").onchange = e => { s.roundSize = Math.max(0, parseInt(e.target.value, 10) || 0); settingsChanged(); };
   num("#s-goal", "dailyGoal", 1, 500);
   $("#s-rate").oninput = e => { s.ttsRate = +e.target.value; $("#s-rate-v").textContent = s.ttsRate; };
@@ -851,7 +1217,13 @@ function renderSettings() {
       store.replace(d); rebuildCards(); updateStreakPill(); toast("✅ 进度已导入"); renderSettings();
     } catch (err) { toast("导入失败：" + err.message); }
   };
-  $("#exp-csv").onclick = () => download(`cards-${dayKey()}.csv`, toCSV(cards, CARD_COLS), "text/csv");
+  $("#exp-csv").onclick = () => {
+    const d = decks.find(x => x.code === $("#exp-deck").value), mine = cards.filter(c => c.deck === d.deck);
+    if (d.kind !== "knowledge") return download(`${d.code}.csv`, toCSV(mine, CARD_COLS), "text/csv");
+    // knowledge deck: the points file and the questions file, same columns as in the repo
+    download(`${d.code}.csv`, toCSV(mine, K_POINT_COLS), "text/csv");
+    setTimeout(() => download(`${d.code}-questions.csv`, toCSV(mine.flatMap(c => c.questions), K_QUESTION_COLS), "text/csv"), 400);
+  };
   $("#imp-cards").onchange = async e => {
     const f = e.target.files[0]; if (!f) return;
     try {

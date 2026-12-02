@@ -2,7 +2,7 @@
 import { dayKey } from "./srs.js";
 
 const KEY = "flashcards.v1";
-export const DEFAULT_SETTINGS = { studyMode: "both", roundSize: 0, newPerDay: 20, dailyGoal: 30, ttsRate: 0.9, imageOnFront: false };
+export const DEFAULT_SETTINGS = { studyMode: "both", roundSize: 0, dailyGoal: 30, ttsRate: 0.9, imageOnFront: false };
 
 function blank() {
   return { version: 1, srs: {}, log: {}, achievements: {}, settings: { ...DEFAULT_SETTINGS },

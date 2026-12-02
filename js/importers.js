@@ -4,7 +4,7 @@ import { parseCSV, parseDelimited } from "./csv.js";
 import { deriveAnswer, glossOf } from "./quiz.js";
 
 export const CARD_COLS = ["id", "deck", "front", "answer", "reading", "pronunciation", "meaning", "english", "gloss", "chinese",
-  "explanation", "my_example", "example", "breakdown", "my_note", "tags", "distractors", "image"];
+  "explanation", "my_example", "example", "breakdown", "my_note", "tags", "distractors", "source", "image"];
 
 // Fill quiz fields for cards that come without them.
 function withQuizFields(card, hadAnswerColumn) {
