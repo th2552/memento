@@ -58,12 +58,12 @@ Current folders: 语言 › 中文 / 英文 / 日语 / 粤语 (`language::chines
 
 | code | deck (exact name) | language | reading field holds |
 |---|---|---|---|
-| zh-work | Chinese Words for Work | zh | pinyin with tone marks |
-| zh-slang | Chinese Slang | zh | pinyin |
-| zh-phrase | Chinese Phrases 俗语 | zh | pinyin, spaced per character |
-| zh-chengyu | Chinese Idioms 成语 | zh | pinyin, spaced per character |
-| zh-other | Chinese Other Words | zh | pinyin |
-| zh-music | Chinese Music Terms | zh | pinyin |
+| zh-work | 5. Chinese Words for Work | zh | pinyin with tone marks |
+| zh-slang | 2. Chinese Slang | zh | pinyin |
+| zh-phrase | 4. Chinese Phrases 俗语 | zh | pinyin, spaced per character |
+| zh-chengyu | 3. Chinese Idioms 成语 | zh | pinyin, spaced per character |
+| zh-other | 1. Chinese Words | zh | pinyin |
+| zh-music | 6. Chinese Music Terms | zh | pinyin |
 | en-word | English Words | en | /IPA/ |
 | en-phrase | English Phrases | en | (optional) /IPA/ |
 | ja-word | Japanese Words | ja | hiragana/katakana reading |

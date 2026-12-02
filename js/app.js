@@ -17,7 +17,15 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": 
 const nl = s => esc(s).replace(/\n/g, "<br>");
 const tagsOf = c => (c.tags || "").split(/\s+/).filter(Boolean);
 const deckByName = name => decks.find(d => d.deck === name);
-const deckOf = c => deckByName(c.deck) || { code: "custom", deck: c.deck, kind: "language", tts_lang: "en-US", reading_type: "", color: "#555" };
+const deckOf = c => deckByName(c.deck) || deckByName(RENAMED[c.deck]) || { code: "custom", deck: c.deck, kind: "language", tts_lang: "en-US", reading_type: "", color: "#555" };
+// decks renamed on 2026-12-03 (cards imported in the browser before that keep the old names)
+const RENAMED = { "Chinese Other Words": "1. Chinese Words", "Chinese Slang": "2. Chinese Slang", "Chinese Idioms 成语": "3. Chinese Idioms 成语",
+  "Chinese Phrases 俗语": "4. Chinese Phrases 俗语", "Chinese Words for Work": "5. Chinese Words for Work", "Chinese Music Terms": "6. Chinese Music Terms" };
+const byName = (a, b) => a.deck.localeCompare(b.deck, "en", { numeric: true, sensitivity: "base" });
+const deckPath = d => { const t = folderTagsOf(d)[0]; return (t ? folderPath(t) + " › " : "") + d.deck; };
+// alphabetical by the English folder path + deck name (the Chinese folder names are only for display)
+const deckSortKey = d => { const t = folderTagsOf(d)[0]; return (t ? prefixes(t).map(x => folderNames.get(x)?.name_en || x).join(" / ") + " / " : "") + d.deck; };
+const byPath = (x, y) => deckSortKey(x).localeCompare(deckSortKey(y), "en", { numeric: true, sensitivity: "base" });
 const isK = c => c?.kind === "knowledge";
 const isKDeck = d => d?.kind === "knowledge" || d?.kind === "leetcode";   // leetcode problems reuse the knowledge mechanics
 const K_POINT_COLS = ["id", "deck", "title_en", "title_zh", "path_en", "path_zh", "keywords_en", "keywords_zh", "points_en", "points_zh", "explanation_en", "explanation_zh", "source", "tags", "image"];
@@ -81,7 +89,7 @@ function rebuildCards(fromRepo) {
   cards = [...repoCards, ...extra];
   byId = new Map(cards.map(c => [c.id, c]));
   for (const c of extra) c.kind = "language";
-  for (const c of extra) if (!deckByName(c.deck)) decks.push({ code: "custom-" + decks.length, deck: c.deck, kind: "language", language: "", tts_lang: "en-US", reading_type: "", color: "#64748b", tags: "imported", description: "导入的卡组" });
+  for (const c of extra) if (!deckByName(c.deck) && !deckByName(RENAMED[c.deck])) decks.push({ code: "custom-" + decks.length, deck: c.deck, kind: "language", language: "", tts_lang: "en-US", reading_type: "", color: "#64748b", tags: "imported", description: "导入的卡组" });
 }
 
 function go(t) {
@@ -260,7 +268,7 @@ function renderNode(nodes, tag, depth) {
         <span class="folder-name">${labels.map(esc).join(' <span class="muted">›</span> ')}</span>
         <span class="folder-meta">${all.length} 组${due ? ` · ${due} 到期` : ""}</span>
       </button>
-      ${closed ? "" : kids.map(k => renderNode(nodes, k, depth + 1)).join("") + n.decks.map(d => deckRow(d, { indent: depth * 22 + 22 })).join("")}
+      ${closed ? "" : kids.map(k => renderNode(nodes, k, depth + 1)).join("") + [...n.decks].sort(byName).map(d => deckRow(d, { indent: depth * 22 + 22 })).join("")}
     </div>`;
 }
 
@@ -285,11 +293,11 @@ function renderDecks() {
       ${folderHits.length ? `<p class="muted small">文件夹 · ${folderHits.length} 个结果</p><div class="deck-group">${folderHits.map(t => `<button class="folder-hit" data-gofolder="${esc(t)}">📁 ${hl(folderPath(t), q)}</button>`).join("")}</div>` : ""}
       <p class="muted small pad">搜索范围：卡组名、描述、标签、文件夹、来源。想找某个词，到「浏览」页搜卡片内容。</p>`;
   } else if (L.view === "list") {
-    body = `<div class="deck-group">${shown.map(d => deckRow(d, { showPath: true })).join("") || `<p class="muted small pad">没有符合筛选条件的卡组</p>`}</div>`;
+    body = `<div class="deck-group">${[...shown].sort(byPath).map(d => deckRow(d, { showPath: true })).join("") || `<p class="muted small pad">没有符合筛选条件的卡组</p>`}</div>`;
   } else {
     const { nodes, roots: rs, unfiled } = buildTree(shown);
     body = rs.sort((a, b) => folderOrder(a) - folderOrder(b)).map(t => `<div class="deck-group">${renderNode(nodes, t, 0)}</div>`).join("")
-      + (unfiled.length ? `<div class="deck-group"><div class="folder-head static"><span class="folder-name">未归类</span></div>${unfiled.map(d => deckRow(d, { indent: 22 })).join("")}</div>` : "")
+      + (unfiled.length ? `<div class="deck-group"><div class="folder-head static"><span class="folder-name">未归类</span></div>${[...unfiled].sort(byName).map(d => deckRow(d, { indent: 22 })).join("")}</div>` : "")
       + (shown.length ? "" : `<p class="muted small pad">没有符合筛选条件的卡组</p>`);
   }
   view().innerHTML = `
@@ -1039,7 +1047,7 @@ function renderBrowse() {
   const list = scopeCards(b.deck || null, b.tags).filter(c => !q || (isK(c) ? searchText(c) : [c.front, c.reading, c.meaning, c.english, c.chinese, c.example, c.my_example].join(" ")).toLowerCase().includes(q));
   view().innerHTML = `
     <div class="toolbar">
-      <select id="b-deck"><option value="">全部卡组（${cards.length}）</option>${decks.map(d => `<option value="${d.code}" ${d.code === b.deck ? "selected" : ""}>${esc(d.deck)}（${scopeCards(d.code).length}）</option>`).join("")}</select>
+      <select id="b-deck"><option value="">全部卡组（${cards.length}）</option>${[...decks].sort(byPath).map(d => `<option value="${d.code}" ${d.code === b.deck ? "selected" : ""}>${esc(deckPath(d))}（${scopeCards(d.code).length}）</option>`).join("")}</select>
       <input id="b-q" type="search" placeholder="搜索词、知识点、释义、例句…" value="${esc(b.q)}">
     </div>
     <details class="tagbox" ${b.tags.length ? "open" : ""}><summary>🏷️ 标签筛选 ${b.tags.length ? `（已选 ${b.tags.length}）` : ""}</summary>
