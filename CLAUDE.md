@@ -50,7 +50,7 @@ they live in each browser's localStorage and move between devices only through t
   - Don't create a sub-folder that will only ever hold one deck unless she asks — the app already collapses single-folder chains into one row (e.g. 技术 › AI › 集成 when 技术 › AI holds nothing else), so deep tags are fine, but prefer reusing existing folders.
 - `source_title`, `source_url`, `source_date`: required for knowledge decks (the original article / file / URL); empty for language decks.
 
-Current folders: 语言 › 中文 / 英文 / 日语 / 粤语 (`language::chinese|english|japanese|cantonese`); 技术 › 系统设计 (`tech::system-design`); LeetCode › 18 NeetCode categories (`leetcode::arrays-hashing` … `leetcode::math-geometry`, one deck `lc-<category>` each).
+Current folders: 语言 › 中文 / 英文 / 日语 / 粤语 (`language::chinese|english|japanese|cantonese`); 技术 › 系统设计 / AI (`tech::system-design|ai`); LeetCode › 18 NeetCode categories (`leetcode::arrays-hashing` … `leetcode::math-geometry`, one deck `lc-<category>` each).
 
 ---
 
