@@ -6,6 +6,7 @@ language::japanese,日语,Japanese,3
 language::cantonese,粤语,Cantonese,4
 tech,技术,Tech,2
 tech::system-design,系统设计,System Design,1
+tech::ai,AI,AI,2
 leetcode,LeetCode,LeetCode,3
 leetcode::arrays-hashing,数组与哈希,Arrays & Hashing,1
 leetcode::two-pointers,双指针,Two Pointers,2
