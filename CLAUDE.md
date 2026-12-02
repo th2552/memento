@@ -60,6 +60,7 @@ Current folders: 语言 › 中文 / 英文 / 日语 / 粤语 (`language::chines
 | zh-slang | Chinese Slang | zh | pinyin |
 | zh-phrase | Chinese Phrases 俗语 | zh | pinyin, spaced per character |
 | zh-other | Chinese Other Words | zh | pinyin |
+| zh-music | Chinese Music Terms | zh | pinyin |
 | en-word | English Words | en | /IPA/ |
 | en-phrase | English Phrases | en | (optional) /IPA/ |
 | ja-word | Japanese Words | ja | hiragana/katakana reading |
