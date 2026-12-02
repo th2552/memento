@@ -23,9 +23,12 @@ data/cards/<code>.csv       ← one file per deck: vocab cards (language) or kno
 data/questions/<code>.csv   ← quiz questions, knowledge decks only (1–3 per knowledge point)
 data/image_specs.csv        ← memory-picture recipe per vocab card: id, emoji, caption
 images/<id>.svg             ← generated memory pictures (vocab cards)
+diagrams/<name>.mmd         ← Mermaid diagrams for knowledge cards (see "Diagrams" below)
+vendor/mermaid/             ← vendored Mermaid ESM build, loaded only when a card with a diagram is shown
 scripts/validate.py         ← checks everything against this file
 scripts/make_images.py      ← draws images/<id>.svg from image_specs.csv (--missing = only new ones)
 scripts/anki_to_csv.py      ← appends vocab cards from an Anki "Notes in Plain Text" export
+scripts/check_diagrams.py   ← renders every diagram in headless Chromium (EN / 中 / 双语), reports errors and phone-width problems
 .claude/skills/learn-from-content/  ← skill that turns an article/doc/URL into a knowledge deck
 index.html, css/, js/       ← the app (no build step; loads data/ at runtime)
 ```
@@ -136,7 +139,17 @@ A deck = several **knowledge points** (cards); each point has **1–3 quiz quest
 | explanation_en / explanation_zh | 1–3 sentences of context / why it matters |
 | source | only if this point comes from a different source than the deck's |
 | tags | ≥1 `topic::<topic>` (thematic, reused across sections) |
-| image | optional, normally empty |
+| image | optional: `diagrams/<name>.mmd` (several: `\|`-separated), shown under 要点 on the back. Several cards may share one diagram |
+
+### Diagrams (diagrams/<name>.mmd)
+
+Mermaid source, rendered in the browser by `js/diagram.js` (back of the card only — the front must not give answers away). Rules:
+- **Bilingual labels**: write every label as `"English¦中文"` inside double quotes — nodes `A["Risk router¦风险路由"]`, edge labels `-->|"tier¦等级"|`, sequence messages `S->>P: "charge¦扣款"`, participants `participant S as "Service¦服务"`. The app shows the side matching the card's EN / 中 toggle, both on two lines in 双语 (xychart joins with " / ").
+- Optional caption line: `%% caption: English¦中文`.
+- **Phone first**: `flowchart TD`, short labels (≈4 words a line), ≤ ~12 nodes; stack groups vertically (`A ~~~ B`). Tapping a diagram opens it full screen with zoom.
+- Redraw diagrams from her notes (ASCII art, screenshots) in Mermaid; never copy a copyrighted figure as an image.
+- Name files by topic with a deck prefix (`cr-agent-loop.mmd`, `ag-component-eval.mmd`).
+- Check: `python3 scripts/validate.py` (file exists, diagram type, quotes) and `python3 scripts/check_diagrams.py [--shots DIR] [names…]` (needs `pip install playwright && playwright install chromium`) — must report 0 problems.
 
 ### data/questions/<code>.csv — quiz questions
 
@@ -157,7 +170,7 @@ A deck = several **knowledge points** (cards); each point has **1–3 quiz quest
 
 ### How the app uses them
 
-① 过一遍: front = path › title + keywords; 不太熟 shows the full back (points, explanation, source with quotes). ② 测验: 我知道 → the question in its own format; 不太熟 → for fill-blank / short-answer / flashcard questions first a "which answer fits?" choice, then the real question; mcq / true-false are asked directly. 双语 / EN / 中 toggle on every knowledge card.
+① 过一遍: front = path › title + keywords; 不太熟 shows the full back (points, diagram, explanation, source with quotes). ② 测验: 我知道 → the question in its own format; 不太熟 → for fill-blank / short-answer / flashcard questions first a "which answer fits?" choice, then the real question; mcq / true-false are asked directly. 双语 / EN / 中 toggle on every knowledge card.
 
 ---
 

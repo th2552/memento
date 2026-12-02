@@ -5,6 +5,7 @@ import { toneHints, stressHint, speak, canSpeak } from "./pronounce.js";
 import { CARD_COLS, detectAndParse } from "./importers.js";
 import { ACHIEVEMENTS } from "./achievements.js";
 import { normalize, checkTyped, maskText, meaningOptions, wordOptions, hintFor, canType, glossOf, deriveAnswer } from "./quiz.js";
+import { initDiagrams } from "./diagram.js";
 import { bi, list, langToggle, pickQuestion, answerForms, knowledgeFront, knowledgeBack, questionView, recognitionOptions, searchText, sourceOf, checkCode } from "./knowledge.js";
 
 // ---------- state ----------
@@ -1323,4 +1324,5 @@ function toast(msg, ms = 2500) {
   $("#toasts").appendChild(el); setTimeout(() => el.classList.add("out"), ms); setTimeout(() => el.remove(), ms + 400);
 }
 
+initDiagrams();
 boot().catch(err => { console.error(err); view().innerHTML = `<p class="panel">加载卡片失败：${esc(err.message)}</p>`; });

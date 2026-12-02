@@ -44,6 +44,7 @@ One row per concept — not per sentence and not per question. Volume follows so
 - `points_en/zh`: the key facts (fuller than keywords), same count in both.
 - `explanation_en/zh`: 1–3 sentences of context.
 - `tags`: 1–2 `topic::` tags.
+- `image` (optional): when the source has a diagram (Mermaid, ASCII art, a screenshot of a flow or chart) that explains a point, redraw it as `diagrams/<deck-prefix>-<topic>.mmd` with bilingual `"English¦中文"` labels and put the path here. Follow the **Diagrams** rules in CLAUDE.md (phone-first `flowchart TD`, short labels) and run `python3 scripts/check_diagrams.py <names>` until it reports 0 problems.
 
 ## Step 5 — Write questions (`data/questions/<code>.csv`)
 

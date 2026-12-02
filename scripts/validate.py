@@ -40,6 +40,26 @@ def read(path, cols):
         return list(reader)
 
 
+DIAGRAM_TYPES = ("flowchart", "graph", "sequenceDiagram", "stateDiagram", "stateDiagram-v2", "classDiagram", "erDiagram",
+                 "timeline", "mindmap", "xychart-beta", "quadrantChart", "journey", "gantt", "pie", "block-beta")
+
+def check_diagram(where, img):
+    """Knowledge-card diagrams: image = diagrams/<name>.mmd (Mermaid). Bilingual labels "English¦中文" inside double quotes."""
+    path = os.path.join(ROOT, img)
+    if not os.path.exists(path): errors.append(f"{where}: diagram/image file missing: {img}"); return
+    if not img.endswith(".mmd"): return
+    if not img.startswith("diagrams/"): errors.append(f"{where}: diagrams live in diagrams/<name>.mmd")
+    src = open(path, encoding="utf-8").read()
+    body = [l.strip() for l in src.splitlines() if l.strip() and not l.strip().startswith("%%")]
+    if body and body[0] == "---":  # front-matter config block
+        body = body[body.index("---", 1) + 1:] if "---" in body[1:] else []
+    if not body or not body[0].split()[0] in DIAGRAM_TYPES: errors.append(f"{img}: first line must be a Mermaid diagram type, e.g. flowchart TD")
+    for i, line in enumerate(src.splitlines(), 1):
+        if line.strip().startswith("%%"): continue
+        if line.count('"') % 2: errors.append(f"{img} line {i}: unbalanced double quotes")
+        outside = re.sub(r'"[^"]*"', "", line)
+        if "¦" in outside: errors.append(f"{img} line {i}: put \"English¦中文\" labels inside double quotes")
+
 def norm(s):
     s = unicodedata.normalize("NFKD", s or "")
     s = "".join(c for c in s if not unicodedata.combining(c)).lower()
@@ -148,6 +168,8 @@ for d in decks:
         if bool(p["explanation_en"].strip()) != bool(p["explanation_zh"].strip()):
             errors.append(f"{where}: explanation must be in both languages")
         if "topic::" not in p["tags"]: warnings.append(f"{where}: no topic:: tag")
+        for img in filter(None, (x.strip() for x in p["image"].split("|"))):
+            check_diagram(where, img)
         qs = by_card.get(p["id"], [])
         if not 1 <= len(qs) <= 3: errors.append(f"{where}: needs 1–3 questions (has {len(qs)})")
         # keywords must not give away an answer

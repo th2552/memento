@@ -1,5 +1,6 @@
 // Knowledge decks (non-language content): bilingual knowledge points, each with 1–3 quiz questions.
 // Data: data/cards/<code>.csv (points) + data/questions/<code>.csv (questions). See CLAUDE.md.
+import { diagramField } from "./diagram.js";
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 export const list = s => (s || "").split("|").map(x => x.trim()).filter(Boolean);
@@ -76,6 +77,7 @@ export function knowledgeBack(c, deck, lang, q = null) {
     <div class="k-path">${bi(c.path_en, c.path_zh, lang, { block: false })} ›</div>
     <h2 class="k-title sm">${bi(c.title_en, c.title_zh, lang, { block: false })}</h2>
     <div class="field"><div class="label">要点</div><ul class="k-points">${pe.map((p, i) => `<li>${bi(p, pz[i], lang)}</li>`).join("")}</ul></div>
+    ${diagramField(c.image, lang)}
     ${c.explanation_en || c.explanation_zh ? `<div class="field"><div class="label">解释</div><div class="k-expl">${bi(c.explanation_en, c.explanation_zh, lang)}</div></div>` : ""}
     ${sourceBlock(c, deck, quotes)}
     ${n > 1 ? `<p class="muted small">这个知识点共 ${n} 道题，下次复习换另一道</p>` : ""}
