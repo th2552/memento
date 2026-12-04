@@ -15,6 +15,7 @@ add a matching row to data/image_specs.csv and run scripts/make_images.py.
 import csv, html, io, os, re, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ANKI_DECK_ALIASES = {"Chinese Other Words": "1. 中文词语", "Chinese Words": "1. 中文词语", "Chinese Slang": "2. 中文俚语", "Chinese Idioms 成语": "3. 成语", "Chinese Phrases 俗语": "4. 俗语", "Chinese Words for Work": "5. 工作词汇", "Chinese Music Terms": "6. 音乐术语", "5. Chinese Words for Work": "5. 工作词汇", "2. Chinese Slang": "2. 中文俚语", "4. Chinese Phrases 俗语": "4. 俗语", "3. Chinese Idioms 成语": "3. 成语", "1. Chinese Words": "1. 中文词语", "6. Chinese Music Terms": "6. 音乐术语"}  # Anki keeps the English deck names
 COLS = ["id", "deck", "front", "answer", "reading", "pronunciation", "meaning", "english", "gloss", "chinese",
         "explanation", "my_example", "example", "breakdown", "my_note", "tags", "distractors", "source", "image"]
 LABELS = {"释义": "meaning", "意味": "meaning", "meaning": "meaning", "english": "english", "中文": "chinese",
@@ -103,6 +104,7 @@ def main():
         f = [x for k, x in enumerate(r) if k not in special] + ["", "", "", ""]
         front = strip(f[0])
         deck = r[deck_c].split("::")[-1].strip() if deck_c >= 0 else "Imported"
+        deck = ANKI_DECK_ALIASES.get(deck, deck)
         if not front: continue
         if (deck, front) in seen: skipped += 1; continue
         if deck not in decks or decks[deck].get("kind", "language") != "language":

@@ -20,8 +20,21 @@ const tagsOf = c => (c.tags || "").split(/\s+/).filter(Boolean);
 const deckByName = name => decks.find(d => d.deck === name);
 const deckOf = c => deckByName(c.deck) || deckByName(RENAMED[c.deck]) || { code: "custom", deck: c.deck, kind: "language", tts_lang: "en-US", reading_type: "", color: "#555" };
 // decks renamed on 2026-12-03 (cards imported in the browser before that keep the old names)
-const RENAMED = { "Chinese Other Words": "1. Chinese Words", "Chinese Slang": "2. Chinese Slang", "Chinese Idioms 成语": "3. Chinese Idioms 成语",
-  "Chinese Phrases 俗语": "4. Chinese Phrases 俗语", "Chinese Words for Work": "5. Chinese Words for Work", "Chinese Music Terms": "6. Chinese Music Terms" };
+// earlier deck names → current ones (cards imported from old progress files / Anki keep their old deck name)
+const RENAMED = {
+  "Chinese Other Words": "1. 中文词语",
+  "Chinese Words": "1. 中文词语",
+  "Chinese Slang": "2. 中文俚语",
+  "Chinese Idioms 成语": "3. 成语",
+  "Chinese Phrases 俗语": "4. 俗语",
+  "Chinese Words for Work": "5. 工作词汇",
+  "Chinese Music Terms": "6. 音乐术语",
+  "5. Chinese Words for Work": "5. 工作词汇",
+  "2. Chinese Slang": "2. 中文俚语",
+  "4. Chinese Phrases 俗语": "4. 俗语",
+  "3. Chinese Idioms 成语": "3. 成语",
+  "1. Chinese Words": "1. 中文词语",
+  "6. Chinese Music Terms": "6. 音乐术语" };
 const byName = (a, b) => a.deck.localeCompare(b.deck, "en", { numeric: true, sensitivity: "base" });
 const deckPath = d => { const t = folderTagsOf(d)[0]; return (t ? folderPath(t) + " › " : "") + d.deck; };
 // alphabetical by the English folder path + deck name (the Chinese folder names are only for display)

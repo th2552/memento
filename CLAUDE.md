@@ -61,12 +61,12 @@ Current folders: 语言 › 中文 / 英文 / 日语 / 粤语 (`language::chines
 
 | code | deck (exact name) | language | reading field holds |
 |---|---|---|---|
-| zh-work | 5. Chinese Words for Work | zh | pinyin with tone marks |
-| zh-slang | 2. Chinese Slang | zh | pinyin |
-| zh-phrase | 4. Chinese Phrases 俗语 | zh | pinyin, spaced per character |
-| zh-chengyu | 3. Chinese Idioms 成语 | zh | pinyin, spaced per character |
-| zh-other | 1. Chinese Words | zh | pinyin |
-| zh-music | 6. Chinese Music Terms | zh | pinyin |
+| zh-work | 5. 工作词汇 | zh | pinyin with tone marks |
+| zh-slang | 2. 中文俚语 | zh | pinyin |
+| zh-phrase | 4. 俗语 | zh | pinyin, spaced per character |
+| zh-chengyu | 3. 成语 | zh | pinyin, spaced per character |
+| zh-other | 1. 中文词语 | zh | pinyin |
+| zh-music | 6. 音乐术语 | zh | pinyin |
 | en-word | English Words | en | /IPA/ |
 | en-phrase | English Phrases | en | (optional) /IPA/ |
 | ja-word | Japanese Words | ja | hiragana/katakana reading |
@@ -79,7 +79,7 @@ Current folders: 语言 › 中文 / 英文 / 日语 / 粤语 (`language::chines
 | column | meaning |
 |---|---|
 | id | `<deck code>-<4-digit number>`, e.g. `zh-work-0042`. Never renumber or reuse ids (progress is keyed on them). Next id = highest number in that deck + 1, also counting ids moved out of it (see `data/moved_ids.csv`). To move a card to another deck: give it the next id there, rename its image, update `image_specs.csv`, and add `old_id,new_id,date` to `data/moved_ids.csv` — the app then carries its progress over. |
-| deck | exact deck name from decks.csv |
+| deck | exact deck name from decks.csv (Chinese decks have Chinese names; old English names are mapped in `RENAMED` in js/app.js and `ANKI_DECK_ALIASES` in scripts/anki_to_csv.py) |
 | front | the word / phrase exactly as it should be learned (correct form — fix her typos silently, **no "注意" notes**). If she asked "what is X in Chinese", the front is the Chinese term, not "X 的中文". |
 | answer | what she types in the reverse test, `\|`-separated accepted forms (see Quiz fields) |
 | reading | pronunciation in the deck's reading system |
