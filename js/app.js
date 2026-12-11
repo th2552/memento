@@ -1,9 +1,8 @@
 import { parseCSV, toCSV } from "./csv.js";
 import { schedule, formatInterval, bucket, dayKey, dayStart, DAY, LEARN_AHEAD } from "./srs.js";
-import { store, streaks, DEFAULT_SETTINGS } from "./store.js";
+import { store } from "./store.js";
 import { toneHints, stressHint, speak, canSpeak } from "./pronounce.js";
 import { CARD_COLS, detectAndParse } from "./importers.js";
-import { ACHIEVEMENTS } from "./achievements.js";
 import { normalize, checkTyped, maskText, meaningOptions, wordOptions, hintFor, canType, glossOf, deriveAnswer } from "./quiz.js";
 import { initDiagrams } from "./diagram.js";
 import { bi, list, langToggle, pickQuestion, answerForms, knowledgeFront, knowledgeBack, questionView, recognitionOptions, searchText, sourceOf, checkCode } from "./knowledge.js";
@@ -75,7 +74,6 @@ async function boot() {
   $("#modal .modal-close").addEventListener("click", closeModal);
   $("#modal").addEventListener("click", e => { if (e.target.id === "modal") closeModal(); });
   document.addEventListener("keydown", onKey);
-  updateStreakPill();
   go("decks");
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 }
@@ -290,7 +288,7 @@ function renderDecks() {
   $("#title").textContent = "卡组库";
   const L = lib(), q = libQuery.trim();
   const shown = decks.filter(d => deckMatches(d, q));
-  const today = store.today(), goal = S().dailyGoal;
+  const today = store.today();
   const heroC = counts(scopeDecks(shown.map(d => d.code)));
   const allDue = heroC.due + heroC.learning + heroC.newAvail;
   const roots = [...new Set(decks.flatMap(d => folderTagsOf(d).map(t => t.split("::")[0])))].sort((a, b) => folderOrder(a) - folderOrder(b));
@@ -322,9 +320,8 @@ function renderDecks() {
   <div class="chips quick">${chip("status", "due", "有到期")}${roots.map(r => chip("folder", r, folderLabel(r))).join("")}${flat.slice(0, 4).map(t => chip("tag", t, t)).join("")}</div>
   <section class="hero">
     <div>
-      <div class="muted small">今日复习 ${today.reviews} / ${goal}${today.checkedIn ? " · ✅ 已打卡" : ""}</div>
+      <div class="muted small">今日已复习 ${today.reviews} 张</div>
       <div class="big">${allDue} <span class="muted">张可学 · ${shown.length} 个卡组</span></div>
-      <div class="bar"><i style="width:${Math.min(100, today.reviews / goal * 100)}%"></i></div>
     </div>
     <button class="btn primary" id="study-all" ${allDue ? "" : "disabled"}>${shown.length === decks.length ? "学习全部" : "学习筛选结果"}</button>
   </section>
@@ -510,14 +507,12 @@ function renderStudy() {
         <div class="done-emoji">🎉</div>
         <h2>这一组学完了！</h2>
         <p>本次复习 ${session.done} 张 · 今天共 ${t.reviews} 张</p>
-        ${t.checkedIn ? `<p class="badge ok">✅ 今日已打卡</p>` : `<button class="btn primary" id="checkin">完成今日打卡</button>`}
         <div class="row gap center">
           ${session.qundo ? `<button class="btn" id="undo">↩︎ 撤销上一步</button>` : ""}
           <button class="btn" id="back">返回卡组</button>
         </div>
       </section>`;
     $("#back").onclick = () => go("decks");
-    $("#checkin")?.addEventListener("click", () => { checkIn(); renderStudy(); });
     $("#undo")?.addEventListener("click", undo);
     return;
   }
@@ -588,14 +583,10 @@ function applyRating(r) {
   t.decks = t.decks || {};
   const dd = (t.decks[code] = t.decks[code] || { reviews: 0, newCards: 0 });
   dd.reviews++; if (wasNew) dd.newCards++;
-  if (!isK(c)) t.langs = [...new Set([...(t.langs || []), deckOf(c).language || code])];
   const it = session.round?.phase === 2 ? session.round.p2[0] : null;
   if (isK(c) && it?.qid) { const rot = store.data.qrot || (store.data.qrot = {}); rot[id] = (rot[id] || 0) + 1; }
   session.done++;
-  if (!t.checkedIn && t.reviews >= S().dailyGoal) { t.checkedIn = true; toast("🎯 达成每日目标，已自动打卡！"); }
   store.save();
-  checkAchievements();
-  updateStreakPill();
 }
 
 function undo() {
@@ -981,7 +972,7 @@ function undoQuiz() {
   if (u.srs) store.data.srs[u.id] = u.srs; else delete store.data.srs[u.id];
   store.data.log[dayKey()] = u.log;
   session.round = u.round; session.roundNo = u.roundNo; session.queue = u.queue; session.done = u.done; session.qundo = null;
-  store.save(); updateStreakPill();
+  store.save();
   session.current = u.round.phase === 1 ? u.round.p1[u.round.i] : u.round.p2[0]?.id;
   session.result = null; session.hintLevel = 0; session.options = null; session.kRevealed = false; session.lastSettle = null; session.codeTyped = null; session.codeCheck = null; session.shownAt = Date.now();
   if (!session.current) return renderStudy();
@@ -1015,39 +1006,6 @@ function bindSpeak(root) {
     const ok = speak(b.dataset.say, b.dataset.lang, rate);
     if (!ok) toast(`这台设备没有 ${b.dataset.lang} 语音，可在系统设置里下载。`);
   }));
-}
-
-// ---------- check-in & achievements ----------
-function checkIn() {
-  const t = store.today();
-  if (t.reviews < 1) { toast("先复习至少 1 张卡再打卡"); return; }
-  if (!t.checkedIn) { t.checkedIn = true; store.save(); toast("✅ 打卡成功！"); checkAchievements(); updateStreakPill(); }
-}
-
-function statsCtx() {
-  const log = store.data.log, t = store.today();
-  const s = streaks(log);
-  let learned = 0, mature = 0;
-  for (const c of cards) { const b = bucket(st(c.id)); if (b !== "new") learned++; if (b === "mature") mature++; }
-  const deckCompleted = decks.some(d => { const l = scopeCards(d.code); return l.length >= 10 && l.every(c => bucket(st(c.id)) !== "new"); });
-  return {
-    totalReviews: Object.values(log).reduce((a, x) => a + (x.reviews || 0), 0),
-    bestStreak: s.best, checkinDays: s.total, learned, mature, today: t, goal: S().dailyGoal,
-    languagesToday: (t.langs || []).length, hour: new Date().getHours(), deckCompleted,
-  };
-}
-
-function checkAchievements() {
-  const ctx = statsCtx(), got = store.data.achievements;
-  let changed = false;
-  for (const a of ACHIEVEMENTS) if (!got[a.id] && a.test(ctx)) { got[a.id] = new Date().toISOString(); changed = true; toast(`${a.icon} 解锁成就：${a.name}`, 4000); }
-  if (changed) store.save();
-}
-
-function updateStreakPill() {
-  const s = streaks(store.data.log);
-  $("#streak-pill").textContent = `🔥 ${s.current}`;
-  $("#streak-pill").classList.toggle("lit", store.today().checkedIn);
 }
 
 // ---------- browse ----------
@@ -1097,18 +1055,9 @@ function showCardModal(id) {
 
 // ---------- progress ----------
 function renderProgress() {
-  $("#title").textContent = "进度与成就";
-  const log = store.data.log, t = store.today(), s = streaks(log), ctx = statsCtx(), goal = S().dailyGoal;
-  // heatmap: last 20 weeks, aligned to weeks starting Monday
-  const days = 7 * 20, cells = [];
+  $("#title").textContent = "进度";
+  const log = store.data.log, t = store.today();
   const base = new Date(dayKey() + "T12:00:00");
-  const offset = (base.getDay() + 6) % 7;
-  for (let i = days - 7 + offset; i >= -(6 - offset); i--) {
-    const d = new Date(base); d.setDate(d.getDate() - i);
-    const k = d.toISOString().slice(0, 10), e = log[k];
-    const n = e?.reviews || 0, lvl = n === 0 ? 0 : n < goal / 3 ? 1 : n < goal ? 2 : n < goal * 2 ? 3 : 4;
-    cells.push(i < 0 ? `<i class="future"></i>` : `<i class="l${lvl} ${e?.checkedIn ? "chk" : ""}" title="${k}：${n} 张${e?.checkedIn ? " · 已打卡" : ""}"></i>`);
-  }
   // last 30 days bars
   const bars = [];
   let r30 = 0, a30 = 0;
@@ -1118,7 +1067,10 @@ function renderProgress() {
     r30 += n; a30 += log[k]?.again || 0;
     bars.push({ k, n });
   }
-  const maxBar = Math.max(goal, ...bars.map(b => b.n));
+  const maxBar = Math.max(1, ...bars.map(b => b.n));
+  const totalReviews = Object.values(log).reduce((a, x) => a + (x.reviews || 0), 0);
+  let learned = 0;
+  for (const c of cards) if (bucket(st(c.id)) !== "new") learned++;
   // forecast 7 days
   const fc = Array(7).fill(0), start = dayStart();
   for (const c of cards) { const x = st(c.id); if (x && x.status === "review") { const di = Math.max(0, Math.floor((x.due - start) / DAY)); if (di < 7) fc[di]++; } }
@@ -1128,28 +1080,16 @@ function renderProgress() {
     const tot = b.new + b.learning + b.young + b.mature;
     return tot ? `<tr><td><span class="dot" style="background:${d.color}"></span>${esc(d.deck)}</td><td>${b.new}</td><td>${b.learning}</td><td>${b.young}</td><td>${b.mature}</td><td><div class="stack">${["mature", "young", "learning"].map(k => `<i class="${k}" style="width:${b[k] / tot * 100}%"></i>`).join("")}</div></td></tr>` : "";
   }).join("");
-  const got = store.data.achievements;
   view().innerHTML = `
     <section class="stats-grid">
-      <div class="stat"><div class="big">🔥 ${s.current}</div><div class="muted small">连续打卡</div></div>
-      <div class="stat"><div class="big">${s.best}</div><div class="muted small">最长连续</div></div>
-      <div class="stat"><div class="big">${s.total}</div><div class="muted small">累计打卡天数</div></div>
-      <div class="stat"><div class="big">${ctx.totalReviews}</div><div class="muted small">累计复习</div></div>
-    </section>
-    <section class="panel">
-      <h3>今日打卡</h3>
-      <div class="row between"><span>${t.reviews} / ${goal} 张 · 新学 ${t.newCards} · 用时 ${Math.round(t.ms / 60000)} 分钟</span>
-      ${t.checkedIn ? `<span class="badge ok">✅ 已打卡</span>` : `<button class="btn primary sm" id="checkin" ${t.reviews ? "" : "disabled"}>打卡</button>`}</div>
-      <div class="bar"><i style="width:${Math.min(100, t.reviews / goal * 100)}%"></i></div>
-      <p class="muted small">达到每日目标会自动打卡；没达到也可以手动打卡（至少复习 1 张）。</p>
-    </section>
-    <section class="panel">
-      <h3>打卡日历 <span class="muted small">（近 20 周，绿点 = 已打卡）</span></h3>
-      <div class="heatmap">${cells.join("")}</div>
+      <div class="stat"><div class="big">${t.reviews}</div><div class="muted small">今日复习</div></div>
+      <div class="stat"><div class="big">${t.newCards}</div><div class="muted small">今日新学</div></div>
+      <div class="stat"><div class="big">${learned}</div><div class="muted small">学过的卡</div></div>
+      <div class="stat"><div class="big">${totalReviews}</div><div class="muted small">累计复习</div></div>
     </section>
     <section class="panel">
       <h3>近 30 天复习量 <span class="muted small">记住率 ${r30 ? Math.round((1 - a30 / r30) * 100) : "–"}%</span></h3>
-      <div class="bars">${bars.map(b => `<i style="height:${b.n / maxBar * 100}%" title="${b.k}：${b.n}"></i>`).join("")}<span class="goal-line" style="bottom:${goal / maxBar * 100}%"></span></div>
+      <div class="bars">${bars.map(b => `<i style="height:${b.n / maxBar * 100}%" title="${b.k}：${b.n}"></i>`).join("")}</div>
     </section>
     <section class="panel">
       <h3>未来 7 天到期</h3>
@@ -1159,12 +1099,7 @@ function renderProgress() {
       <h3>各卡组掌握情况</h3>
       <table class="deck-table"><thead><tr><th>卡组</th><th>新</th><th>学习中</th><th>复习</th><th>熟练</th><th></th></tr></thead><tbody>${deckRows || `<tr><td colspan="6" class="muted">还没有卡片</td></tr>`}</tbody></table>
       <p class="muted small">熟练 = 复习间隔 ≥ 21 天。</p>
-    </section>
-    <section class="panel">
-      <h3>成就 <span class="muted small">${Object.keys(got).length} / ${ACHIEVEMENTS.length}</span></h3>
-      <div class="achievements">${ACHIEVEMENTS.map(a => `<div class="ach ${got[a.id] ? "got" : ""}"><div class="ach-icon">${got[a.id] ? a.icon : "🔒"}</div><div><b>${a.name}</b><div class="muted small">${a.desc}${got[a.id] ? ` · ${got[a.id].slice(0, 10)}` : ""}</div></div></div>`).join("")}</div>
     </section>`;
-  $("#checkin")?.addEventListener("click", () => { checkIn(); renderProgress(); });
 }
 
 // ---------- pronunciation guide ----------
@@ -1252,7 +1187,6 @@ function renderSettings() {
     <p class="small muted">① 过一遍：「我知道」直接下一个，「不太熟」先看答案。② 测验：「我知道」的看意思写出这个词；「不太熟」的先做选择题、选对后再写一次，并记为「忘了」让它很快再出现。答错的排到后面直到答对。<br>设置和学习进度都只保存在这台设备的浏览器里。</p>
     <label class="field-row">每轮张数（0 = 今天的卡一轮做完） <input type="number" min="0" max="500" id="s-round" value="${s.roundSize || 0}"></label>
     <p class="small muted">一轮 = 先把这几张「过一遍」，再把同样这几张「测验」，然后开始下一轮。设成 10：看 10 张 → 测这 10 张 → 下 10 张。0 = 今天要学的卡全部看完才开始测验。</p>
-    <label class="field-row">每日复习目标（达到自动打卡） <input type="number" min="1" max="500" id="s-goal" value="${s.dailyGoal}"></label>
     <label class="field-row">朗读速度 <input type="range" min="0.5" max="1.2" step="0.05" id="s-rate" value="${s.ttsRate}"><span id="s-rate-v">${s.ttsRate}</span></label>
     <label class="field-row">正面也显示记忆图 <input type="checkbox" id="s-img" ${s.imageOnFront ? "checked" : ""}></label>
   </section>
@@ -1291,10 +1225,8 @@ function renderSettings() {
     <button class="btn danger" id="reset-all">重置全部学习进度</button>
   </section>
   <p class="small muted center">数据格式和添加卡片的规则见仓库里的 CLAUDE.md</p>`;
-  const num = (id, key, min, max) => $(id).onchange = e => { s[key] = Math.min(max, Math.max(min, parseInt(e.target.value, 10) || DEFAULT_SETTINGS[key])); settingsChanged(); };
   bindModePicker(renderSettings);
   $("#s-round").onchange = e => { s.roundSize = Math.max(0, parseInt(e.target.value, 10) || 0); settingsChanged(); };
-  num("#s-goal", "dailyGoal", 1, 500);
   $("#s-rate").oninput = e => { s.ttsRate = +e.target.value; $("#s-rate-v").textContent = s.ttsRate; };
   $("#s-rate").onchange = () => settingsChanged();
   $("#s-img").onchange = e => { s.imageOnFront = e.target.checked; settingsChanged(); };
@@ -1305,7 +1237,7 @@ function renderSettings() {
       const d = JSON.parse(await f.text());
       if (!d.srs || !d.log) throw new Error("不是进度文件");
       if (!confirm(`用这个备份覆盖当前进度？\n备份里有 ${Object.keys(d.srs).length} 张卡的记录、${Object.keys(d.log).length} 天的日志。`)) return;
-      store.replace(d); migrateMovedIds(); rebuildCards(); updateStreakPill(); toast("✅ 进度已导入"); renderSettings();
+      store.replace(d); migrateMovedIds(); rebuildCards(); toast("✅ 进度已导入"); renderSettings();
     } catch (err) { toast("导入失败：" + err.message); }
   };
   $("#exp-csv").onclick = () => {
@@ -1326,7 +1258,7 @@ function renderSettings() {
     } catch (err) { console.error(err); toast("导入失败：" + err.message); }
   };
   $("#clear-custom")?.addEventListener("click", () => { if (confirm("删除所有导入的卡片？（仓库里的卡不受影响）")) { store.data.customCards = []; store.save(); rebuildCards(repoCards); renderSettings(); } });
-  $("#reset-all").onclick = () => { if (confirm("确定清空所有复习记录、打卡和成就？建议先导出备份。")) { store.reset(); updateStreakPill(); toast("已重置"); renderSettings(); } };
+  $("#reset-all").onclick = () => { if (confirm("确定清空所有复习记录？建议先导出备份。")) { store.reset(); toast("已重置"); renderSettings(); } };
 }
 
 // ---------- modal & toast ----------

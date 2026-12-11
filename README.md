@@ -11,8 +11,7 @@ A small flashcard app with two kinds of deck: **vocabulary** decks for Chinese, 
 - A daily learning set built from every deck: default new cards per day for each folder (中文, 英文, 系统设计…) are set in `data/daily.json`, and can be changed for the day when you press 学习全部
 - Pronunciation on every card: pinyin, IPA, Jyutping or kana, plus an easy respelling, tone hints and 🔊 text-to-speech
 - A memory picture for every card, kept in `images/`
-- Daily check-in with streaks, a 20-week calendar heatmap, a 30-day chart, a 7-day forecast and per-deck mastery
-- 22 achievements to unlock
+- Progress page: today's count, a 30-day chart, a 7-day forecast and per-deck mastery
 - Filter by tag within each deck, plus search in Browse
 - Export / import of learning progress (JSON) and cards (CSV, or an Anki plain-text export)
 - Settings and progress are stored on each device; to move them to another device, export and import a JSON backup

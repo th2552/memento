@@ -38,7 +38,7 @@ index.html, css/, js/       ← the app (no build step; loads data/ at runtime)
 `{"default": 10, "folders": {"<folder tag>": <whole number ≥ 0>, …}}` — how many **new** cards per study day a folder may introduce, shared by all decks in it. A deck counts toward the **deepest listed prefix** of its first folder tag (so `"leetcode": 3` covers all 18 LeetCode category decks), otherwise its second-level folder (e.g. `language::chinese` covers zh-work, zh-slang, zh-phrase, zh-chengyu, zh-other, zh-music; the decks take turns). A deck counts toward the folder of its first folder tag, cut to two levels (`tech::ai::integration` → `tech::ai`). `0` pauses a folder; folders not listed use `default`; due reviews are never capped. When a deck adds a new second-level folder, add its row here. The validator checks the tags and numbers.
 These are the defaults: 学习全部 opens a sheet where she can change the numbers **for today only** (saved in that day's progress log as `newOverride`); 设置 › 每天新卡 shows the values.
 
-Settings and learning progress (spaced-repetition state, check-ins, achievements) are **not** in the repo:
+Settings and learning progress (spaced-repetition state, daily review log) are **not** in the repo:
 they live in each browser's localStorage and move between devices only through the app's progress JSON export/import.
 
 ## Decks, folders and tags (data/decks.csv, data/folders.csv)
@@ -208,6 +208,6 @@ In the app: the code is shown with an input per blank; matching ignores whitespa
 - Study modes (`settings.studyMode`): `both` 过一遍 + 测验 (default), `quizOnly` 只测验 (new cards → multiple choice), `reviewOnly` 只过一遍 (我知道 → 记得, 不太熟 → 忘了). `roundSize` = cards per round: phase 1 for those N cards, then phase 2 for the same N, then the next N (0 = the whole day's cards in one round).
 - Ratings from a card's first test in phase 2: typed correctly → 记得 (太简单 → 简单); typed with a hint → 困难; choice / true-false / self-graded correct → 记得; wrong → 忘了. 不太熟 cards always count as 忘了 and must pass the real question before they leave the round. Retries don't change the schedule. Logic: `js/app.js` (study + knowledge sections), `js/quiz.js` (vocab), `js/knowledge.js` (knowledge).
 - Spaced repetition: SM-2 variant (`js/srs.js`) — learning steps 1 / 10 min, graduate 1 day, Easy 4 days, ease 2.5 (min 1.3). A study day starts at 04:00.
-- Check-in, streaks, achievements: `js/store.js`, `js/achievements.js`.
+- Progress storage (localStorage, export/import): `js/store.js`. There is no daily check-in, streak or achievement feature (removed 2026-12).
 - Text-to-speech: device voices (`tts_lang` in decks.csv; Cantonese = zh-HK).
 - Deploy: GitHub Pages from `main` root. `.nojekyll` must stay. No build step.
